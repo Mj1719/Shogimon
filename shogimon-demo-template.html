@@ -1,0 +1,1336 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#141e17">
+<title>Shogimon — Wild Plains</title>
+<style>
+:root {
+  color-scheme: dark;
+  --background: #141e17;
+  --panel: #20291e;
+  --line: #49513b;
+  --gold: #d6ba7b;
+  --ink: #f4e8cb;
+  --muted: #bec1a4;
+  --blue: #85bfdb;
+  --red: #f2937d;
+}
+* { box-sizing: border-box; }
+body {
+  margin: 0;
+  min-height: 100svh;
+  background: radial-gradient(ellipse at 50% 6%, #303b26, transparent 65%), var(--background);
+  color: var(--ink);
+  font: 15px/1.45 system-ui, sans-serif;
+}
+button { font: inherit; }
+.shell { width: min(1160px, 100%); margin: 0 auto; padding: 26px 24px 20px; }
+header { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding-bottom: 15px; }
+.header-actions { display: flex; align-items: center; justify-content: flex-end; flex-wrap: wrap; gap: 8px; }
+h1 { margin: 0; font: 700 clamp(28px, 5vw, 47px)/1 Georgia, serif; letter-spacing: -.045em; }
+.location { margin: 5px 0 0; color: var(--gold); font-size: 12px; letter-spacing: .13em; text-transform: uppercase; }
+.layout { display: grid; grid-template-columns: minmax(140px, .88fr) minmax(0, 4fr) minmax(168px, 1.1fr); gap: 13px; align-items: start; }
+.side { background: var(--panel); border: 1px solid var(--line); padding: 12px; box-shadow: inset 0 0 0 2px #1a231a; }
+h2 { color: var(--gold); font: 700 11px/1.2 ui-monospace, monospace; letter-spacing: .1em; text-transform: uppercase; margin: 0 0 9px; }
+.member { display: flex; align-items: center; gap: 7px; margin: 0 0 9px; }
+.member:last-child { margin-bottom: 0; }
+.member canvas { flex: none; width: 32px; height: 32px; image-rendering: pixelated; background: #151f18; border: 1px solid #454e3b; }
+.member strong { display: block; font-size: 12px; color: var(--blue); }
+.member small { display: block; color: var(--muted); font-size: 11px; }
+.party-action { width: 100%; padding: 5px; text-align: left; }
+.party-action[aria-pressed="true"] { border-color: var(--blue); }
+.party-action:disabled { opacity: .62; cursor: default; }
+.frame {
+  grid-column: 2;
+  position: relative;
+  min-width: 0;
+  margin: 0;
+  padding: 4px;
+  background: #152018;
+  border: 1px solid #a68c58;
+  box-shadow: 0 0 0 2px #141c15, 0 8px 26px #0c140d98;
+}
+#world {
+  display: block;
+  width: 100%;
+  aspect-ratio: 5 / 4;
+  image-rendering: pixelated;
+  background: #698440;
+  outline-offset: -3px;
+  touch-action: manipulation;
+  cursor: crosshair;
+}
+.screen-status {
+  padding: 4px 7px;
+  color: #f7e9c4;
+  background: #142019ed;
+  border: 1px solid #b19e6c;
+  font: 700 10px/1 ui-monospace, monospace;
+  letter-spacing: .08em;
+  text-transform: uppercase;
+  white-space: nowrap;
+}
+#screenStatus[data-mode="battle"] { color: #ffd8bc; border-color: #d48e72; }
+.right { display: grid; gap: 10px; }
+.portrait-wrap {
+  display: grid;
+  place-items: center;
+  width: 100%;
+  padding: 5px 0;
+  border: 1px solid #4e503a;
+  background: radial-gradient(ellipse, #554734, #202820 72%);
+}
+.portrait-wrap[aria-pressed="true"] { border-color: var(--red); }
+.portrait-wrap[hidden] { display: none; }
+.portrait-wrap:disabled { cursor: default; background: #202820; border-color: #4e503a; }
+.portrait-wrap:disabled .move-label { display: none; }
+.move-label { color: var(--muted); font-size: 10px; }
+#portrait { display: block; width: 70px; aspect-ratio: 1; image-rendering: pixelated; }
+.name { margin: 7px 0 1px; font: 700 19px/1.15 Georgia, serif; }
+#encounterStatus { color: var(--red); font-size: 12px; }
+.enemy-choices { display: flex; flex-wrap: wrap; gap: 4px; margin-bottom: 7px; }
+.enemy-choices[hidden] { display: none; }
+.enemy-choices button { font-size: 10px; padding: 4px; }
+.enemy-choices button[aria-pressed="true"] { border-color: var(--red); }
+#engineStatus { margin: 6px 0 0; color: var(--muted); font-size: 10px; }
+.keys { margin: 0; color: var(--muted); font-size: 11px; line-height: 1.4; }
+.dpad {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 38px));
+  grid-template-areas: "nw n ne" "w . e" "sw s se";
+  justify-content: center;
+  gap: 3px;
+}
+button {
+  color: var(--ink);
+  background: #293426;
+  border: 1px solid #606649;
+  border-radius: 3px;
+  cursor: pointer;
+  touch-action: manipulation;
+}
+button:hover { background: #38442e; border-color: var(--gold); }
+button:active { background: #514a31; }
+button:focus-visible, canvas:focus-visible { outline: 2px solid #ffe19c; }
+.dpad button { height: 34px; padding: 0; font-size: 18px; line-height: 1; }
+.northwest { grid-area: nw; }
+.north { grid-area: n; }
+.northeast { grid-area: ne; }
+.west { grid-area: w; }
+.east { grid-area: e; }
+.southwest { grid-area: sw; }
+.south { grid-area: s; }
+.southeast { grid-area: se; }
+#restart { padding: 6px 10px; font-size: 12px; white-space: nowrap; }
+.dialogue {
+  display: flex;
+  align-items: baseline;
+  gap: 12px;
+  min-height: 53px;
+  margin: 12px 0 0;
+  padding: 10px 12px;
+  background: #20291e;
+  border: 1px solid var(--line);
+}
+#speaker { color: var(--gold); font: 700 11px/1.3 ui-monospace, monospace; text-transform: uppercase; letter-spacing: .08em; white-space: nowrap; }
+#message { margin: 0; font-size: 13px; }
+@media (max-width: 760px) {
+  .shell { padding: 15px 12px; }
+  .layout { grid-template-columns: 110px minmax(0, 1fr) 127px; gap: 8px; }
+  .side { padding: 8px; }
+  .member strong, .member small { font-size: 10px; }
+  .member canvas { width: 23px; height: 23px; }
+  .name { font-size: 16px; }
+}
+@media (orientation: landscape) and (max-height: 600px) {
+  .shell { width: max-content; max-width: 100%; padding: 4px 8px; }
+  header { padding-bottom: 5px; }
+  h1 { font-size: 23px; }
+  .location { display: none; }
+  .layout { grid-template-columns: 102px min(55vw, calc((100svh - 85px) * 1.25)) 121px; gap: 7px; }
+  .side { padding: 6px; }
+  .right { gap: 6px; }
+  #portrait { width: 46px; }
+  .dpad button { height: 30px; }
+  .dialogue { min-height: 0; padding: 5px 8px; margin-top: 5px; gap: 8px; }
+  #message { font-size: 11px; }
+  .keys { display: none; }
+}
+@media (orientation: portrait) and (max-width: 590px), (max-width: 410px) {
+  .layout { grid-template-columns: minmax(0, 1fr) minmax(125px, .85fr); }
+  .frame { grid-area: 1 / 1 / 2 / -1; }
+  .party { grid-area: 2 / 1; }
+  .right { grid-area: 2 / 2; }
+  #portrait { width: 48px; }
+  .right { gap: 5px; }
+  .portrait-wrap { padding: 1px; }
+  .keys { display: none; }
+  .dpad button { height: 38px; }
+}
+</style>
+</head>
+<body>
+<main class="shell">
+  <header>
+    <div><h1>Shogimon</h1><p class="location" id="location">Wild Plains</p></div>
+    <div class="header-actions">
+      <span class="screen-status" id="screenStatus">Explore</span>
+      <button id="restart" type="button">Restart demo</button>
+    </div>
+  </header>
+  <div class="layout">
+    <section class="side party" aria-label="Party">
+      <h2>Party</h2>
+      <div class="member"><canvas id="heroIcon" width="20" height="20" aria-hidden="true"></canvas><div><strong>Summoner</strong><small>King’s step</small></div></div>
+      <div id="partyMembers"></div>
+      <template id="partyMemberTemplate">
+        <button class="member party-action" type="button" aria-pressed="false"><canvas width="20" height="20" aria-hidden="true"></canvas><span><strong></strong><small></small></span></button>
+      </template>
+    </section>
+    <figure class="frame">
+      <canvas id="world" width="160" height="128" tabindex="0" aria-label="Game board. Use arrows or WASD to move the King. Q, E, Z and C step diagonally. To move an ally, select it and tap a highlighted square."></canvas>
+    </figure>
+    <aside class="right">
+      <section class="side" aria-label="Encounter">
+        <h2>Encounter</h2>
+        <div class="enemy-choices" id="enemyChoices" role="group" aria-label="Wild creatures" hidden></div>
+        <button class="portrait-wrap" id="enemyPreview" type="button" aria-label="Show creature moves" aria-pressed="false">
+          <canvas id="portrait" width="20" height="20" aria-hidden="true"></canvas>
+          <span class="move-label">Show moves</span>
+        </button>
+        <p class="name" id="encounterName"></p>
+        <div id="encounterStatus"></div>
+        <p id="engineStatus" role="status">Fairy-Stockfish · loading</p>
+      </section>
+      <section class="side" aria-label="Movement controls">
+        <div class="dpad">
+          <button class="northwest" data-dx="-1" data-dy="-1" type="button" aria-label="Move northwest">↖</button>
+          <button class="north" data-dx="0" data-dy="-1" type="button" aria-label="Move north">↑</button>
+          <button class="northeast" data-dx="1" data-dy="-1" type="button" aria-label="Move northeast">↗</button>
+          <button class="west" data-dx="-1" data-dy="0" type="button" aria-label="Move west">←</button>
+          <button class="east" data-dx="1" data-dy="0" type="button" aria-label="Move east">→</button>
+          <button class="southwest" data-dx="-1" data-dy="1" type="button" aria-label="Move southwest">↙</button>
+          <button class="south" data-dx="0" data-dy="1" type="button" aria-label="Move south">↓</button>
+          <button class="southeast" data-dx="1" data-dy="1" type="button" aria-label="Move southeast">↘</button>
+        </div>
+      </section>
+      <p class="keys">Arrows / WASD to move. Use Q, E, Z, C for diagonals or tap an adjacent square.</p>
+    </aside>
+  </div>
+  <section class="dialogue" aria-live="polite" aria-atomic="true">
+    <span id="speaker">Wild Plains</span>
+    <p id="message">Follow the trail east. Step past the edge to enter the next board.</p>
+  </section>
+</main>
+<!-- Fairy-Stockfish engine code is GPL-3.0-or-later. Corresponding source and license
+     are included in shogimon-engine-source.zip. -->
+<script type="module" id="engineModule">
+__ENGINE_MODULE__
+const variant = [
+  '[faerie-lab:chess]',
+  'maxFile = j',
+  'maxRank = 8',
+  'castling = false',
+  'checking = false',
+  'king = -',
+  'commoner = k',
+  'pawn = -',
+  'knight = -',
+  'bishop = -',
+  'rook = -',
+  'queen = -',
+  // A Tiger's blind spot stays west when it joins the other side.
+  'customPiece1 = t:FfblW',
+  'customPiece2 = u:FfbrW',
+  'customPiece3 = o:D',
+  'customPiece4 = e:A',
+  'extinctionPieceTypes = *',
+  'extinctionPieceTypesWhite = k',
+  'extinctionValue = loss',
+  'nMoveRule = 0',
+  'nFoldRule = 0',
+  'startFen = 10/10/10/4t5/10/4K5/10/10 b - - 0 1'
+].join('\n');
+// Enable the extra piece types only when they appear in the position.
+const roomVariant = variant.replace('knight = -', 'knight = n') + '\ncustomPiece5 = f:F\ncustomPiece6 = w:W';
+
+async function openEmbeddedEncounterEngine(wasmBinary) {
+  // Emscripten still asks for a file identifier even with bytes supplied.
+  // A relative URL cannot be resolved from an inline worker's blob URL.
+  const engine = await createEmbeddedEngine({wasmBinary, locateFile: name => name});
+  const name = engine.identify();
+  const probe = engine.run(variant, '', '', 'position', 0);
+  if (!name.includes('Fairy-Stockfish') || !/^e5f5:\s*1$/m.test(probe)) {
+    throw new Error('The engine could not load the 10×8 encounter variant.');
+  }
+  return {
+    name: name.split('\n')[0],
+    search(fen) {
+      const pieces = fen.split(' ', 1)[0];
+      const baseRules = /[nfw]/i.test(pieces) ? roomVariant : variant;
+      const rules = /s/i.test(pieces) ? baseRules + '\nsilver = s' : baseRules;
+      const started = performance.now();
+      const raw = engine.run(rules, fen, '', 'depth', 16);
+      const elapsedMs = performance.now() - started;
+      const best = raw.match(/^bestmove ([a-j][1-8][a-j][1-8])(?:\s|$)/m);
+      if (!best) throw new Error('The engine returned no wild creature move.');
+      return {move: best[1], elapsedMs};
+    }
+  };
+}
+
+if (typeof window !== 'undefined') window.openEmbeddedEncounterEngine = openEmbeddedEncounterEngine;
+</script>
+<script type="application/octet-stream" id="engineWasm">__ENGINE_WASM__</script>
+<script type="text/plain" id="engineWorker">
+let engine;
+
+self.onmessage = async ({data}) => {
+  try {
+    if (data.wasm) {
+      engine = await openEmbeddedEncounterEngine(data.wasm);
+    }
+    self.postMessage({id: data.id, result: data.wasm ? engine.name : engine.search(data.fen)});
+  } catch (error) {
+    self.postMessage({id: data.id, error: String(error.message || error)});
+  }
+};
+</script>
+<script>
+'use strict';
+
+// The world uses 16-pixel tiles. Combat and exploration both use the same map coordinates.
+const tileSize = 16;
+const viewWidth = 10;
+const viewHeight = 8;
+const mapWidth = 40;
+const mapHeight = 24;
+const stoneRoom = {x: 30, y: 8, entranceY: 13};
+const encounterDistance = 3;
+const motionMs = 105;
+const reactions = 420;
+const world = document.querySelector('#world');
+const context = world.getContext('2d');
+const locationLabel = document.querySelector('#location');
+const screenStatus = document.querySelector('#screenStatus');
+const speaker = document.querySelector('#speaker');
+const message = document.querySelector('#message');
+const encounterName = document.querySelector('#encounterName');
+const encounterStatus = document.querySelector('#encounterStatus');
+const enemyChoices = document.querySelector('#enemyChoices');
+const enemyPreview = document.querySelector('#enemyPreview');
+const portrait = document.querySelector('#portrait');
+const partyMembers = document.querySelector('#partyMembers');
+const partyMemberTemplate = document.querySelector('#partyMemberTemplate');
+const engineStatus = document.querySelector('#engineStatus');
+
+function embeddedWasmBytes() {
+  return Uint8Array.from(atob(document.querySelector('#engineWasm').textContent), byte => byte.charCodeAt(0));
+}
+
+function createWorkerEngine() {
+  const workerSource = document.querySelector('#engineWorker').textContent;
+  const moduleSource = document.querySelector('#engineModule').textContent;
+  const bytes = embeddedWasmBytes();
+  const workerUrl = URL.createObjectURL(new Blob([moduleSource, '\n', workerSource], {type: 'text/javascript'}));
+  const requests = new Map();
+  let worker;
+  let nextId = 0;
+  let failure;
+
+  function stop(error) {
+    failure = error;
+    worker.terminate();
+    for (const request of requests.values()) {
+      clearTimeout(request.timer);
+      request.reject(error);
+    }
+    requests.clear();
+  }
+
+  function request(payload, transfer = []) {
+    return new Promise((resolve, reject) => {
+      if (failure) {
+        reject(failure);
+        return;
+      }
+      const id = nextId++;
+      const timer = setTimeout(() => stop(new Error('Fairy-Stockfish timed out.')), 12000);
+      requests.set(id, {resolve, reject, timer});
+      try {
+        worker.postMessage({id, ...payload}, transfer);
+      } catch (error) {
+        stop(error);
+      }
+    });
+  }
+
+  try {
+    worker = new Worker(workerUrl, {type: 'module'});
+  } catch (error) {
+    URL.revokeObjectURL(workerUrl);
+    throw error;
+  }
+  worker.addEventListener('error', event => stop(new Error(event.message || 'Fairy-Stockfish worker failed.')));
+  worker.addEventListener('messageerror', () => stop(new Error('Fairy-Stockfish response could not be read.')));
+  worker.addEventListener('message', ({data}) => {
+    const pending = requests.get(data.id);
+    if (!pending) return;
+    clearTimeout(pending.timer);
+    requests.delete(data.id);
+    if (data.error) pending.reject(new Error(data.error));
+    else pending.resolve(data.result);
+  });
+  const ready = request({wasm: bytes}, [bytes.buffer]).catch(error => {
+    worker.terminate();
+    throw error;
+  }).finally(() => URL.revokeObjectURL(workerUrl));
+  return {ready, search: fen => request({fen})};
+}
+
+let encounterEngine;
+
+function noteFallback(error) {
+  engineStatus.textContent = 'Demo AI · Fairy-Stockfish unavailable';
+  engineStatus.title = error.message;
+}
+
+async function loadEncounterEngine() {
+  try {
+    const worker = createWorkerEngine();
+    return {name: await worker.ready, search: worker.search};
+  } catch (error) {
+    // Some previews block worker creation while still allowing WebAssembly.
+    if (document.readyState === 'loading') {
+      await new Promise(resolve => document.addEventListener('DOMContentLoaded', resolve, {once: true}));
+    }
+    if (typeof window.openEmbeddedEncounterEngine !== 'function') throw error;
+    return window.openEmbeddedEncounterEngine(embeddedWasmBytes());
+  }
+}
+
+function startEncounterEngine() {
+  const loading = loadEncounterEngine();
+  encounterEngine = {
+    ready: loading.then(engine => engine.name),
+    search: fen => loading.then(engine => engine.search(fen))
+  };
+  encounterEngine.ready.then(name => {
+    engineStatus.textContent = 'Fairy-Stockfish ready';
+    engineStatus.title = name;
+  }, error => {
+    encounterEngine = undefined;
+    noteFallback(error);
+  });
+}
+
+const colors = {
+  grass: ['#7e9a4b', '#829d4d', '#7b9848', '#809a4a'],
+  path: ['#b7a16a', '#bea670', '#b29a61'],
+  dark: '#66863d',
+  deep: '#3b6236',
+  light: '#a2b65b',
+  oak: ['#263e30', '#345536', '#547043', '#748d47'],
+  water: '#466f64'
+};
+const route = [12, 12, 12, 11, 11, 11, 10, 10, 10, 9, 9, 9, 8, 8, 8, 8, 9, 9, 10, 10, 10, 10, 11, 11, 11, 12, 12, 12, 13, 13];
+const trees = new Set(['2,7','3,6','4,6','5,5','7,5','8,4','9,4','6,13','5,14','4,15','7,15','8,16','3,12','2,13','12,4','13,4','14,3','15,4','18,5','19,5','20,5','20,6','21,7','16,13','17,14','18,14','20,15','22,13','24,6','26,5','27,6']);
+const stones = new Set(['8,8','9,8','9,7','11,12','12,12','13,12','13,13','17,7','18,7','20,8','23,12','24,12','25,10','6,7','3,9','15,5','10,15']);
+const kingMoves = [
+  {x:0,y:-1}, {x:-1,y:0}, {x:1,y:0}, {x:0,y:1},
+  {x:-1,y:-1}, {x:1,y:-1}, {x:-1,y:1}, {x:1,y:1}
+];
+// The tiger faces west and cannot step directly forward.
+const tigerMoves = kingMoves.filter(({x, y}) => x !== -1 || y !== 0);
+
+const heroArt = [
+  '000000000000000000', '000000000000000000', '000500050005000000',
+  '000560565065000000', '000566666665000000', '000155555551000000',
+  '000124444211000000', '000124144211000000', '000122222211000000',
+  '001332222331100000', '013333553333171000', '013335555333171000',
+  '013333553333173100', '001333333331713100', '001113333117111000',
+  '000011111111000000', '000011001100000000', '000110001100000000'
+];
+const tigerArt = [
+  '000000000000000000', '000000000000000000', '000110000110000000',
+  '001331001331000000', '001333113331000000', '001347737431000000',
+  '001341131431000000', '001333333331000000', '000144544410000000',
+  '000014441133111000', '000123333132331100', '001132331333133100',
+  '001133333333333100', '000133333133311000', '000133311133110000',
+  '000144110014410000', '001441100144110000', '001111000111100000'
+];
+const frogArt = [
+  '000000000000000000', '000000000000000000', '000000000000000000',
+  '000000000000000000', '000001100011000000', '000013311133100000',
+  '000013413143100000', '000133333333310000', '001233333333321000',
+  '012235555555322100', '012223333333222100', '001223333333221000',
+  '012223333333222100', '122221111111222210', '111111000001111110'
+];
+const elephantArt = [
+  '000000000000000000', '000000000000000000', '000000000000000000',
+  '000001111111100000', '000113333333311000', '001233333333332100',
+  '001234433334432100', '012234443344432210', '012234443344432210',
+  '012233343543332210', '001236333336321000', '001226333336221000',
+  '000122133312210000', '000122133311000000', '000122123310000000',
+  '000111123310000000', '000000011110000000'
+];
+const knightArt = [
+  '000000000000000000', '000000000000000000', '000001000010000000',
+  '000012100121000000', '000012211221000000', '000122222321000000',
+  '001222232222100000', '012232232221000000', '122323222210000000',
+  '122222222210000000', '111112222221000000', '000012222222100000',
+  '000122222222210000', '000122222222210000', '000111111111110000',
+  '001333333333331000', '001111111111111000'
+];
+const ferzArt = [
+  '000000000000000000', '000000000000000000', '000000001000000000',
+  '000000012100000000', '000000123210000000', '000001234321000000',
+  '000000123210000000', '000000011100000000', '000000133310000000',
+  '000000132310000000', '000001133311000000', '000012133312100000',
+  '000012133312100000', '000112333332110000', '000122222222210000',
+  '000111111111110000', '000011111111100000'
+];
+const wazirArt = [
+  '000000000000000000', '000000000000000000', '000000011100000000',
+  '000001122211000000', '000012333332100000', '000012333332100000',
+  '000123333333210000', '000122243222210000', '000123444432210000',
+  '000012444422100000', '000011122211100000', '000122222222210000',
+  '001223322332221000', '001223322332221000', '001222222222221000',
+  '000111111111110000', '000011000011000000'
+];
+const silverArt = [
+  '000000000000000000', '000000010100000000', '000000131310000000',
+  '000001333331000000', '000012333332100000', '000123333333210000',
+  '000111111111110000', '000012444442100000', '000012414142100000',
+  '000001444441000000', '000011122211100000', '001123332333211000',
+  '013123323233213100', '013123333333213100', '013112223222113100',
+  '001122222222211000', '000112211221100000', '000001100110000000'
+];
+const heroPalette = ['', '#222437', '#dd9f76', '#456d9b', '#f0be8b', '#a97946', '#f2d47b', '#b4c1b9'];
+const tigerPalette = ['', '#32283a', '#9a5838', '#cf8249', '#f7d79d', '#795047', '#e8a681', '#774957'];
+const frogPalette = ['', '#263523', '#527340', '#86a056', '#eac77d', '#b8bb79'];
+const elephantPalette = ['', '#2b3038', '#5d6674', '#8e98a2', '#b0afb6', '#34323d', '#e8d5a9'];
+const knightPalette = ['', '#272238', '#887d9e', '#c5b7d3'];
+const ferzPalette = ['', '#3e2b2b', '#a05d53', '#d48d65', '#f4cb82'];
+const wazirPalette = ['', '#273136', '#497a83', '#8fb3b4', '#e0ad81'];
+const silverPalette = ['', '#253144', '#697e98', '#c8d6df', '#b77e63'];
+const frogKind = {
+  name: 'Frog', art: frogArt, palette: frogPalette, detail: 'Two-square leaps',
+  moves: kingMoves.filter(({x, y}) => !x || !y).map(({x, y}) => ({x: x * 2, y: y * 2})),
+  wildLetter: 'o', alliedLetter: 'O'
+};
+const tigerKind = {
+  name: 'Blind Tiger', art: tigerArt, palette: tigerPalette, detail: 'Faces west',
+  moves: tigerMoves, wildLetter: 't', alliedLetter: 'U'
+};
+const elephantKind = {
+  name: 'Elephant', art: elephantArt, palette: elephantPalette, detail: 'Two-square diagonal leaps',
+  moves: kingMoves.filter(({x, y}) => x && y).map(({x, y}) => ({x: x * 2, y: y * 2})),
+  wildLetter: 'e', alliedLetter: 'E'
+};
+const knightKind = {
+  name: 'Knight', art: knightArt, palette: knightPalette, detail: 'L-shaped leaps',
+  moves: [{x:-2,y:-1}, {x:-2,y:1}, {x:-1,y:-2}, {x:-1,y:2}, {x:1,y:-2}, {x:1,y:2}, {x:2,y:-1}, {x:2,y:1}],
+  wildLetter: 'n', alliedLetter: 'N'
+};
+const ferzKind = {
+  name: 'Ferz', art: ferzArt, palette: ferzPalette, detail: 'One square diagonally',
+  moves: kingMoves.filter(({x, y}) => x && y), wildLetter: 'f', alliedLetter: 'F'
+};
+const wazirKind = {
+  name: 'Wazir', art: wazirArt, palette: wazirPalette, detail: 'One square orthogonally',
+  moves: kingMoves.filter(({x, y}) => !x || !y), wildLetter: 'w', alliedLetter: 'W'
+};
+const silverKind = {
+  name: 'Silver General', art: silverArt, palette: silverPalette, detail: 'Forward or diagonal',
+  moves: kingMoves.filter(({x, y}) => y < 0 || (x && y)),
+  wildMoves: kingMoves.filter(({x, y}) => y > 0 || (x && y)),
+  wildLetter: 's', alliedLetter: 'S'
+};
+
+function noise(x, y) {
+  return (Math.imul(x * 31 + 183, y * 43 + 191) ^ Math.imul(x + y + 351, 1597334677)) >>> 0;
+}
+
+function tileAt(x, y) {
+  if (x < 0 || y < 0 || x >= mapWidth || y >= mapHeight) return 'void';
+  if (onBoard({x, y}, stoneRoom)) {
+    if (x === stoneRoom.x && y === stoneRoom.entranceY) return stoneRoomSealed ? 'gate' : 'path';
+    const edge = x === stoneRoom.x || x === stoneRoom.x + viewWidth - 1
+      || y === stoneRoom.y || y === stoneRoom.y + viewHeight - 1;
+    return edge ? 'wall' : 'floor';
+  }
+  const key = x + ',' + y;
+  if (trees.has(key)) return 'tree';
+  if (stones.has(key)) return 'stone';
+  if (y === route[x] || (x >= 12 && x <= 14 && y === 9)) return 'path';
+  if (x >= 23 && y >= 14 && (x - 27) ** 2 + (y - 18) ** 2 < 17) return 'water';
+  const n = noise(x, y) % 13;
+  if (n < 3) return 'brush';
+  if (n === 3) return 'flower';
+  return 'grass';
+}
+
+function passable(x, y) {
+  return ['grass', 'brush', 'flower', 'path', 'floor'].includes(tileAt(x, y));
+}
+
+function fill(ctx, color, x, y, w, h) {
+  ctx.fillStyle = color;
+  ctx.fillRect(x, y, w, h);
+}
+
+function sprite(ctx, art, palette, x, y) {
+  art.forEach((row, dy) => {
+    for (let dx = 0; dx < row.length; dx++) {
+      const color = palette[Number(row[dx])];
+      if (color) fill(ctx, color, x + dx, y + dy, 1, 1);
+    }
+  });
+}
+
+function tileTexture(type, variation) {
+  const buffer = document.createElement('canvas');
+  buffer.width = buffer.height = tileSize;
+  const ctx = buffer.getContext('2d');
+  if (type === 'gate') {
+    fill(ctx, '#25242e', 0, 0, 16, 16);
+    fill(ctx, '#676374', 1, 0, 2, 16);
+    fill(ctx, '#676374', 13, 0, 2, 16);
+    for (const x of [4, 7, 10]) fill(ctx, '#94816b', x, 1, 2, 14);
+    for (const y of [3, 11]) fill(ctx, '#79644d', 3, y, 10, 2);
+    fill(ctx, '#c39558', 6, 6, 5, 5);
+    fill(ctx, '#523d39', 8, 8, 1, 2);
+    return buffer;
+  }
+  if (type === 'wall') {
+    fill(ctx, '#292834', 0, 0, 16, 16);
+    const stone = ['#555464', '#5e5c6d', '#505363'][variation % 3];
+    fill(ctx, stone, 0, 1, 10, 6);
+    fill(ctx, stone, 11, 1, 5, 6);
+    fill(ctx, stone, 0, 9, 5, 6);
+    fill(ctx, stone, 6, 9, 10, 6);
+    fill(ctx, '#73707b', 0, 1, 9, 1);
+    fill(ctx, '#73707b', 6, 9, 9, 1);
+    return buffer;
+  }
+  if (type === 'floor') {
+    fill(ctx, ['#767066', '#7c756a', '#787467'][variation % 3], 0, 0, 16, 16);
+    fill(ctx, '#898378', 1, 1, 14, 1);
+    fill(ctx, '#635f58', 0, 15, 16, 1);
+    fill(ctx, '#635f58', 15, 0, 1, 16);
+    fill(ctx, '#6e685e', 3 + variation % 8, 6 + variation % 5, 2, 1);
+    return buffer;
+  }
+  const base = type === 'path' ? colors.path[variation % 3] : colors.grass[variation % 4];
+  fill(ctx, type === 'water' ? colors.water : base, 0, 0, 16, 16);
+  for (let index = 0; index < 22; index++) {
+    const value = noise(index + variation * 19, 15 + index);
+    const x = value % 16;
+    const y = (value >>> 9) % 16;
+    if (type === 'water') {
+      if (index < 8) fill(ctx, index % 2 ? '#588379' : '#3b5f54', x, y, 2, 1);
+    } else if (type === 'path') {
+      fill(ctx, index % 2 ? '#c3ad76' : '#a38d57', x, y, 1 + index % 2, 1);
+    } else {
+      fill(ctx, index % 2 ? '#8ca554' : '#719044', x, y, 1 + index % 2, 1);
+    }
+  }
+  if (type === 'brush' || type === 'grass' || type === 'flower') {
+    const count = type === 'brush' ? 5 : 2;
+    for (let index = 0; index < count; index++) {
+      const x = 2 + (index * 3 + variation) % 11;
+      const y = 5 + (index * 5 + variation * 3) % 10;
+      const height = type === 'brush' ? 4 + index % 3 : 3;
+      fill(ctx, colors.deep, x, y - height + 1, 1, height);
+      fill(ctx, colors.dark, x - 1, y - height, 1, 2);
+      fill(ctx, '#557b36', x + 1, y - 3, 1, 3);
+      fill(ctx, colors.light, x + 2, y - 4, 1, 2);
+    }
+  }
+  if (type === 'flower') {
+    [[4,5],[8,10],[12,6]].forEach(([x,y], i) => {
+      fill(ctx, '#588047', x, y + 1, 1, 3);
+      fill(ctx, i === 1 ? '#e5c37c' : '#f0e0ab', x - 1, y, 3, 1);
+      fill(ctx, '#e9cd78', x, y - 1, 1, 2);
+    });
+  }
+  return buffer;
+}
+
+const tileCache = new Map();
+function groundTile(type, x, y) {
+  if (type === 'tree' || type === 'stone') type = 'grass';
+  const variation = noise(x, y) % 12;
+  const key = type + variation;
+  if (!tileCache.has(key)) tileCache.set(key, tileTexture(type, variation));
+  return tileCache.get(key);
+}
+
+function rock(x, y, moss) {
+  fill(context, '#546737', x + 1, y + 12, 15, 3);
+  fill(context, '#525748', x + 3, y + 7, 10, 6);
+  fill(context, '#6f7460', x + 4, y + 5, 7, 7);
+  fill(context, '#99957a', x + 5, y + 4, 5, 5);
+  fill(context, '#b3ac8b', x + 6, y + 4, 4, 2);
+  fill(context, '#75745c', x + 10, y + 6, 2, 6);
+  fill(context, '#484d3d', x + 5, y + 10, 2, 2);
+  fill(context, moss ? '#8f995a' : '#c0b18b', x + 5, y + 7, 3, 1);
+}
+
+function tree(x, y, variation) {
+  fill(context, '#547140', x - 2, y + 11, 21, 4);
+  fill(context, '#523f33', x + 6, y + 3, 5, 10);
+  fill(context, '#846247', x + 7, y + 4, 2, 8);
+  const leafRows = [6, 11, 15, 18, 20, 22, 22, 20, 19, 17, 14, 10];
+  leafRows.forEach((width, row) => {
+    const left = x + Math.floor((16 - width) / 2);
+    fill(context, colors.oak[0], left, y + row - 5, width, 1);
+    if (row > 0 && row < 11) fill(context, colors.oak[1], left + 1, y + row - 5, width - 3, 1);
+    if (row > 0 && row < 8) fill(context, colors.oak[2], left + 2, y + row - 5, width - 5, 1);
+  });
+  for (let index = 0; index < 14; index++) {
+    const sample = noise(index, variation + 13);
+    const dx = sample % 13;
+    const dy = (sample >>> 6) % 7;
+    if (dy < 2 && (dx < 3 || dx > 10)) continue;
+    fill(context, colors.oak[index % 3 + 1], x + dx, y + dy - 3, 2 + index % 2, 1);
+  }
+}
+
+function distance(a, b) {
+  return Math.max(Math.abs(a.x - b.x), Math.abs(a.y - b.y));
+}
+
+function boardOrigin(position) {
+  return {
+    x: Math.floor(position.x / viewWidth) * viewWidth,
+    y: Math.floor(position.y / viewHeight) * viewHeight
+  };
+}
+
+function onBoard(position, board) {
+  return position.x >= board.x && position.x < board.x + viewWidth
+    && position.y >= board.y && position.y < board.y + viewHeight;
+}
+
+let hero, wildUnits, enemies, party, selectedAlly, mode, turn, timer, frameId;
+let gameNumber = 0;
+let stoneRoomSealed = false;
+let boardPointer = null;
+let previewPinned = false;
+let previewedEnemy = null;
+let enemyChoiceUnits;
+
+function place(actor, target) {
+  actor.from = {x: actor.x, y: actor.y};
+  actor.x = target.x;
+  actor.y = target.y;
+  actor.started = performance.now();
+}
+
+function atTime(actor, time) {
+  const blend = Math.max(0, Math.min(1, (time - actor.started) / motionMs));
+  return {
+    x: Math.round((actor.from.x + (actor.x - actor.from.x) * blend) * tileSize),
+    y: Math.round((actor.from.y + (actor.y - actor.from.y) * blend) * tileSize)
+  };
+}
+
+function actorAt(x, y) {
+  return {x, y, from: {x, y}, started: -motionMs};
+}
+
+function occupies(position, square) {
+  return position && position.x === square.x && position.y === square.y;
+}
+
+function enemiesOnBoard(board) {
+  return wildUnits.filter(unit => onBoard(unit.position, board));
+}
+
+function enemyAt(square) {
+  return enemies.find(unit => occupies(unit.position, square));
+}
+
+function previewEnemy(unit) {
+  if (mode === 'lost') return;
+  previewedEnemy = unit;
+  previewPinned = true;
+  updateStatus();
+  animate();
+}
+
+function updateEnemyChoices(shownEnemy) {
+  const showChoices = enemies.length > 1 && mode !== 'lost';
+  enemyChoices.hidden = !showChoices;
+  if (enemyChoiceUnits !== enemies) {
+    enemyChoiceUnits = enemies;
+    const buttons = enemies.map(unit => {
+      const button = document.createElement('button');
+      button.type = 'button';
+      button.textContent = unit.kind.name;
+      button.addEventListener('click', () => previewEnemy(unit));
+      return button;
+    });
+    enemyChoices.replaceChildren(...buttons);
+  }
+  for (let index = 0; index < enemies.length; index++) {
+    enemyChoices.children[index].setAttribute('aria-pressed', String(enemies[index] === shownEnemy));
+  }
+}
+
+function playerCanAct() {
+  return mode !== 'lost' && turn === 'hero';
+}
+
+function narrate(source, line) {
+  speaker.textContent = source;
+  message.textContent = line;
+}
+
+function updateStatus() {
+  const enemy = previewedEnemy ?? enemies[0];
+  const enemyTurn = enemies.length === 1 ? enemies[0].kind.name + '’s move' : 'Enemies’ move';
+  locationLabel.textContent = onBoard(hero, stoneRoom)
+    ? stoneRoomSealed ? 'Stone Room · Gate locked' : 'Stone Room'
+    : 'Wild Plains';
+  screenStatus.dataset.mode = mode;
+  screenStatus.textContent = mode === 'battle' ? (turn === 'hero' ? 'Your move' : enemyTurn)
+    : mode === 'lost' ? 'Captured' : 'Explore';
+  updateEnemyChoices(enemy);
+  encounterName.textContent = enemy ? enemy.kind.name : '';
+  encounterName.hidden = !enemy;
+  encounterStatus.textContent = enemy ? enemy.kind.detail : 'No wild creature here';
+  enemyPreview.hidden = !enemy;
+  enemyPreview.disabled = !enemy || mode === 'lost';
+  if (enemyPreview.disabled) previewPinned = false;
+  enemyPreview.setAttribute('aria-pressed', String(previewPinned));
+  if (enemy && portrait.dataset.kind !== enemy.kind.name) {
+    const ctx = portrait.getContext('2d');
+    ctx.clearRect(0, 0, portrait.width, portrait.height);
+    sprite(ctx, enemy.kind.art, enemy.kind.palette, 1, 1);
+    portrait.dataset.kind = enemy.kind.name;
+    enemyPreview.setAttribute('aria-label', 'Show ' + enemy.kind.name + ' moves');
+  }
+  for (const ally of party) {
+    ally.button.disabled = !playerCanAct() || ally.exhausted;
+    ally.button.setAttribute('aria-pressed', String(ally === selectedAlly));
+    ally.note.textContent = ally.position ? 'On board' : ally.exhausted ? 'Recovering' : 'In reserve';
+  }
+}
+
+function restart() {
+  clearTimeout(timer);
+  gameNumber++;
+  stoneRoomSealed = false;
+  hero = actorAt(5, 11);
+  wildUnits = [
+    {kind: frogKind, position: actorAt(7, 10)},
+    {kind: tigerKind, position: actorAt(14, 9)},
+    {kind: elephantKind, position: actorAt(24, 11)},
+    {kind: silverKind, position: actorAt(24, 5)},
+    {kind: knightKind, position: actorAt(35, 12)},
+    {kind: ferzKind, position: actorAt(34, 10)},
+    {kind: wazirKind, position: actorAt(36, 13)}
+  ];
+  enemies = enemiesOnBoard(boardOrigin(hero));
+  party = [];
+  partyMembers.replaceChildren();
+  selectedAlly = null;
+  mode = 'explore';
+  turn = 'hero';
+  previewedEnemy = null;
+  previewPinned = false;
+  narrate('Wild Plains', 'A Frog waits on the trail. Recruit it before heading east to the Blind Tiger.');
+  updateStatus();
+  animate();
+}
+
+function legalMoves(actor, moves) {
+  const board = boardOrigin(actor);
+  return moves.map(move => ({x: actor.x + move.x, y: actor.y + move.y}))
+    .filter(target => onBoard(target, board) && passable(target.x, target.y));
+}
+
+function allyAt(square) {
+  return party.find(ally => occupies(ally.position, square));
+}
+
+function allyDestinations(ally) {
+  if (ally.position) {
+    return legalMoves(ally.position, ally.kind.moves).filter(square => !occupies(hero, square) && !allyAt(square));
+  }
+  return legalMoves(hero, kingMoves).filter(square => !allyAt(square) && !enemyAt(square));
+}
+
+function enemyDestinations(unit) {
+  return legalMoves(unit.position, unit.kind.wildMoves ?? unit.kind.moves).filter(square => !enemyAt(square));
+}
+
+function selectAlly(ally) {
+  if (!playerCanAct() || ally.exhausted) return;
+  selectedAlly = selectedAlly === ally ? null : ally;
+  if (selectedAlly) {
+    const instruction = ally.position ? 'Choose a highlighted square to move.'
+      : 'Choose an empty highlighted square beside the King to deploy.';
+    narrate(ally.kind.name, instruction);
+  } else {
+    narrate('Summoner', 'King selected.');
+  }
+  updateStatus();
+  animate();
+}
+
+function recruitEnemy(ally) {
+  wildUnits = wildUnits.filter(unit => unit !== ally);
+  enemies = enemies.filter(unit => unit !== ally);
+  if (previewedEnemy === ally) {
+    previewedEnemy = null;
+    previewPinned = false;
+  }
+  ally.position = null;
+  const button = partyMemberTemplate.content.firstElementChild.cloneNode(true);
+  button.querySelector('strong').textContent = ally.kind.name;
+  sprite(button.querySelector('canvas').getContext('2d'), ally.kind.art, ally.kind.palette, 1, 1);
+  ally.button = button;
+  ally.note = button.querySelector('small');
+  button.addEventListener('click', () => selectAlly(ally));
+  party.push(ally);
+  partyMembers.append(button);
+  const opensGate = enemies.length === 0 && stoneRoomSealed && onBoard(hero, stoneRoom);
+  if (enemies.length === 0) {
+    mode = 'explore';
+    turn = 'hero';
+    for (const member of party) member.exhausted = false;
+  }
+  if (opensGate) stoneRoomSealed = false;
+  const detail = opensGate ? ' The Stone Room gate opened.'
+    : enemies.length ? '' : ' Select it in the party panel to deploy it.';
+  narrate('Party', ally.kind.name + ' joined your party.' + detail);
+}
+
+function worldPoint(event, board) {
+  const rect = world.getBoundingClientRect();
+  return {
+    x: (event.clientX - rect.left) * world.width / rect.width + board.x * tileSize,
+    y: (event.clientY - rect.top) * world.height / rect.height + board.y * tileSize
+  };
+}
+
+function hoveringEnemy(board, time) {
+  if (!boardPointer) return undefined;
+  const pointer = worldPoint(boardPointer, board);
+  return enemies.find(unit => {
+    const position = atTime(unit.position, time);
+    return pointer.x >= position.x && pointer.x < position.x + tileSize
+      && pointer.y >= position.y - 3 && pointer.y < position.y + tileSize;
+  });
+}
+
+function markSquare(x, y, color) {
+  for (const cornerX of [x + 1, x + 14]) {
+    for (const cornerY of [y + 1, y + 14]) {
+      fill(context, color, cornerX === x + 1 ? cornerX : cornerX - 3, cornerY, 4, 1);
+      fill(context, color, cornerX, cornerY === y + 1 ? cornerY : cornerY - 3, 1, 4);
+    }
+  }
+}
+
+function draw(time) {
+  const board = boardOrigin(hero);
+  const right = board.x + viewWidth;
+  const bottom = board.y + viewHeight;
+  const inBattle = mode === 'battle';
+  const moves = selectedAlly ? allyDestinations(selectedAlly)
+    : inBattle && turn === 'hero' ? legalMoves(hero, kingMoves).filter(square => !allyAt(square)) : [];
+  const inspected = !enemyPreview.disabled && (hoveringEnemy(board, time) ?? (previewPinned ? previewedEnemy ?? enemies[0] : null));
+  const threats = inspected ? enemyDestinations(inspected) : [];
+  for (let y = board.y; y < bottom; y++) {
+    for (let x = board.x; x < right; x++) {
+      const sx = (x - board.x) * tileSize;
+      const sy = (y - board.y) * tileSize;
+      context.drawImage(groundTile(tileAt(x, y), x, y), sx, sy);
+      if (inBattle || selectedAlly) {
+        fill(context, '#1f372128', sx, sy, 16, 1);
+        fill(context, '#1f372128', sx, sy, 1, 16);
+      }
+      if (threats.some(move => move.x === x && move.y === y)) {
+        fill(context, '#a42f3f80', sx + 1, sy + 1, 14, 14);
+        fill(context, '#f2937d', sx + 1, sy + 1, 14, 1);
+        fill(context, '#f2937d', sx + 1, sy + 14, 14, 1);
+        fill(context, '#f2937d', sx + 1, sy + 2, 1, 12);
+        fill(context, '#f2937d', sx + 14, sy + 2, 1, 12);
+      }
+      if (moves.some(move => move.x === x && move.y === y)) {
+        fill(context, '#fbdf7b32', sx + 2, sy + 2, 12, 12);
+        fill(context, '#fff0a4', sx + 7, sy + 7, 3, 3);
+      }
+    }
+  }
+  const actors = [];
+  if (mode !== 'lost') actors.push({position: hero, kind: {art: heroArt, palette: heroPalette}, friendly: true});
+  for (const ally of party) {
+    if (ally.position) actors.push({position: ally.position, kind: ally.kind, friendly: true});
+  }
+  actors.push(...enemies);
+  const renderedActors = actors.map(actor => ({actor, position: atTime(actor.position, time)}));
+  for (let y = board.y; y < bottom; y++) {
+    for (let x = board.x; x < right; x++) {
+      const sx = (x - board.x) * tileSize;
+      const sy = (y - board.y) * tileSize;
+      const tile = tileAt(x, y);
+      if (tile === 'stone') rock(sx, sy, noise(x, y) % 2);
+      if (tile === 'tree') tree(sx, sy, noise(x, y) % 12);
+    }
+    renderedActors.filter(entry => Math.floor(entry.position.y / tileSize) === y).forEach(({actor, position}) => {
+      const sx = position.x - board.x * tileSize;
+      const sy = position.y - board.y * tileSize;
+      fill(context, '#23392b99', sx + 2, sy + 12, 13, 3);
+      fill(context, actor.friendly ? '#83bfe6' : '#e58a70', sx + 4, sy + 14, 9, 1);
+      sprite(context, actor.kind.art, actor.kind.palette, sx, Math.max(0, sy - 4));
+      if (actor.position === selectedAlly?.position) markSquare(sx, sy, '#a2dafa');
+      if (!actor.friendly && moves.some(move => occupies(actor.position, move))) markSquare(sx, sy, '#ffe399');
+    });
+  }
+}
+
+function renderFrame(time) {
+  frameId = null;
+  draw(time);
+  const endsAt = Math.max(hero.started, ...enemies.map(unit => unit.position.started),
+    ...party.map(ally => ally.position?.started ?? 0)) + motionMs;
+  if (time < endsAt) animate();
+}
+
+function animate() {
+  if (frameId == null) frameId = requestAnimationFrame(renderFrame);
+}
+
+function waitForEnemy() {
+  turn = 'wild';
+  updateStatus();
+  animate();
+  timer = setTimeout(moveEnemy, reactions);
+}
+
+function encounterFen(board) {
+  const ranks = [];
+  for (let y = board.y; y < board.y + viewHeight; y++) {
+    let rank = '';
+    let empty = 0;
+    for (let x = board.x; x < board.x + viewWidth; x++) {
+      const square = {x, y};
+      const ally = allyAt(square);
+      const enemy = enemyAt(square);
+      const tile = occupies(hero, square) ? 'K'
+        : enemy ? enemy.kind.wildLetter
+        : ally ? ally.kind.alliedLetter
+        : passable(x, y) ? '' : '*';
+      if (tile) {
+        rank += (empty || '') + tile;
+        empty = 0;
+      } else {
+        empty++;
+      }
+    }
+    ranks.push(rank + (empty || ''));
+  }
+  return ranks.join('/') + ' b - - 0 1';
+}
+
+function engineSquare(square, board) {
+  const file = 'abcdefghij'[square.x - board.x];
+  return file + (viewHeight - (square.y - board.y));
+}
+
+const tigerEndgames = new Map();
+
+function buildTigerEndgame(board) {
+  const size = viewWidth * viewHeight;
+  const stateCount = 2 * size * size;
+  const squareIndex = square => (square.y - board.y) * viewWidth + square.x - board.x;
+  const stateIndex = (kingSquare, tigerSquare, side) => (kingSquare * size + tigerSquare) * 2 + side;
+  const kingSteps = [];
+  const tigerSteps = [];
+  const openSquares = [];
+  for (let index = 0; index < size; index++) {
+    const square = {x: board.x + index % viewWidth, y: board.y + Math.floor(index / viewWidth)};
+    if (!passable(square.x, square.y)) continue;
+    openSquares.push(index);
+    kingSteps[index] = legalMoves(square, kingMoves).map(squareIndex);
+    tigerSteps[index] = legalMoves(square, tigerMoves).map(squareIndex);
+  }
+
+  // Outcomes are from the side to move. Unresolved positions can avoid capture
+  // indefinitely if both pieces choose moves that preserve their outcome.
+  const outcome = new Int8Array(stateCount);
+  const plies = new Uint16Array(stateCount);
+  const remaining = new Uint8Array(stateCount);
+  const predecessors = Array.from({length: stateCount}, () => []);
+  const solved = [];
+  for (const kingSquare of openSquares) {
+    for (const tigerSquare of openSquares) {
+      if (kingSquare === tigerSquare) continue;
+      for (let side = 0; side < 2; side++) {
+        const state = stateIndex(kingSquare, tigerSquare, side);
+        const destinations = side === 0 ? kingSteps[kingSquare] : tigerSteps[tigerSquare];
+        if (destinations.includes(side === 0 ? tigerSquare : kingSquare)) {
+          outcome[state] = 1;
+          plies[state] = 1;
+          solved.push(state);
+          continue;
+        }
+        // The demo passes the Tiger's turn when it has no legal steps.
+        const replies = side === 1 && destinations.length === 0 ? [tigerSquare] : destinations;
+        remaining[state] = replies.length;
+        for (const destination of replies) {
+          const next = side === 0 ? stateIndex(destination, tigerSquare, 1) : stateIndex(kingSquare, destination, 0);
+          predecessors[next].push(state);
+        }
+      }
+    }
+  }
+  // Work backward from immediate captures. A single losing reply wins the
+  // previous turn. If every reply is winning, that previous turn loses.
+  for (let index = 0; index < solved.length; index++) {
+    const next = solved[index];
+    for (const state of predecessors[next]) {
+      if (outcome[state]) continue;
+      if (outcome[next] < 0) outcome[state] = 1;
+      else if (--remaining[state] === 0) outcome[state] = -1;
+      else continue;
+      plies[state] = plies[next] + 1;
+      solved.push(state);
+    }
+  }
+
+  return (king, destination) => {
+    const kingSquare = squareIndex(king);
+    const tigerSquare = squareIndex(destination);
+    if (kingSquare === tigerSquare) return stateCount;
+    const next = stateIndex(kingSquare, tigerSquare, 0);
+    // Prefer a faster win or, in a forced loss, a longer defense.
+    return -outcome[next] * (stateCount - plies[next]);
+  };
+}
+
+function chooseTigerDefense(board, tiger, moves, preferred) {
+  const boardKey = board.x + ',' + board.y;
+  if (!tigerEndgames.has(boardKey)) tigerEndgames.set(boardKey, buildTigerEndgame(board));
+  const value = tigerEndgames.get(boardKey);
+  const kingClosingFromWest = hero.x < tiger.x && distance(hero, tiger) <= 3;
+  const nearEastEdge = tiger.x >= board.x + viewWidth - 3;
+  let best = preferred;
+  let bestValue = value(hero, best);
+  for (const move of moves) {
+    const score = value(hero, move);
+    const westwardRetreat = kingClosingFromWest && nearEastEdge && move.x < best.x;
+    if (score > bestValue || (score === bestValue && westwardRetreat)) {
+      best = move;
+      bestValue = score;
+    }
+  }
+  return best;
+}
+
+function fallbackEnemyMove(moves) {
+  const capture = moves.find(({square}) => occupies(hero, square)) ?? moves.find(({square}) => allyAt(square));
+  if (capture) return capture;
+  const threats = legalMoves(hero, kingMoves);
+  for (const ally of party) {
+    if (ally.position) threats.push(...allyDestinations(ally));
+  }
+  const safe = moves.filter(({square}) => !threats.some(threat => occupies(threat, square)));
+  const replies = safe.length ? safe : [...moves];
+  replies.sort((a, b) => distance(a.square, hero) - distance(b.square, hero));
+  return replies[0];
+}
+
+async function moveEnemy() {
+  const game = gameNumber;
+  const moves = enemies.flatMap(unit => enemyDestinations(unit).map(square => ({unit, square})));
+  let choice;
+  if (moves.length > 0 && encounterEngine) {
+    const board = boardOrigin(hero);
+    try {
+      const {move, elapsedMs} = await encounterEngine.search(encounterFen(board));
+      if (game !== gameNumber) return;
+      const preferred = moves.find(({unit, square}) => engineSquare(unit.position, board) + engineSquare(square, board) === move);
+      if (!preferred) throw new Error('The engine returned a move outside the creature’s legal squares.');
+      choice = preferred;
+      const soloTiger = enemies.length === 1 && preferred.unit.kind === tigerKind && !party.some(ally => ally.position);
+      if (soloTiger) {
+        const square = chooseTigerDefense(board, preferred.unit.position, moves.map(candidate => candidate.square), preferred.square);
+        choice = {unit: preferred.unit, square};
+      }
+      const duration = elapsedMs >= 1000 ? (elapsedMs / 1000).toFixed(2) + ' s' : Math.round(elapsedMs) + ' ms';
+      engineStatus.textContent = 'Fairy-Stockfish · ' + engineSquare(choice.unit.position, board)
+        + ' → ' + engineSquare(choice.square, board) + ' · ' + duration;
+    } catch (error) {
+      if (game !== gameNumber) return;
+      noteFallback(error);
+      choice = fallbackEnemyMove(moves);
+    }
+  } else if (moves.length > 0) {
+    choice = fallbackEnemyMove(moves);
+  }
+
+  if (choice) place(choice.unit.position, choice.square);
+  if (choice && occupies(hero, choice.square)) {
+    mode = 'lost';
+    narrate(choice.unit.kind.name, 'Your summoner was captured. Restart to try a different approach.');
+  } else {
+    turn = 'hero';
+    const captured = choice && allyAt(choice.square);
+    if (captured) {
+      captured.position = null;
+      captured.exhausted = true;
+      narrate(choice.unit.kind.name, captured.kind.name + ' was captured and is recovering until this encounter ends.');
+    } else if (choice && enemies.length > 1) {
+      narrate('Your move', choice.unit.kind.name + ' moved.');
+    } else {
+      narrate('Your move', 'Move the King or select an ally.');
+    }
+  }
+  updateStatus();
+  animate();
+}
+
+function finishPlayerAction(position) {
+  const captured = enemyAt(position);
+  if (captured) recruitEnemy(captured);
+  if (enemies.length > 0) {
+    const nearby = enemies.find(unit => distance(position, unit.position) <= encounterDistance);
+    if (mode === 'explore' && (nearby || onBoard(position, stoneRoom))) {
+      mode = 'battle';
+      if (!captured) {
+        if (onBoard(position, stoneRoom)) {
+          narrate('Stone Room', 'The gate locked behind you. Defeat all the enemies to open it.');
+        } else {
+          narrate(nearby.kind.name, 'Move onto its square to recruit it. You can select a party member to deploy or move it.');
+        }
+      }
+    }
+    if (mode === 'battle') {
+      waitForEnemy();
+      return;
+    }
+  }
+  updateStatus();
+  animate();
+}
+
+function moveHero(dx, dy) {
+  if (!playerCanAct()) return;
+  if ((!dx && !dy) || Math.abs(dx) > 1 || Math.abs(dy) > 1) return;
+  const target = {x: hero.x + dx, y: hero.y + dy};
+  if (!passable(target.x, target.y) || allyAt(target)) {
+    if (tileAt(target.x, target.y) === 'gate') narrate('Stone Room', 'Defeat the remaining enemies to open the gate.');
+    return;
+  }
+  const crossing = !onBoard(target, boardOrigin(hero));
+  if (crossing) {
+    const nextEnemies = enemiesOnBoard(boardOrigin(target));
+    const sealsRoom = onBoard(target, stoneRoom) && nextEnemies.length > 0;
+    const landing = sealsRoom ? {x: target.x + 1, y: target.y} : target;
+    if ((dx && dy) || !passable(landing.x, landing.y) || nextEnemies.some(unit => occupies(unit.position, landing))) return;
+    hero = actorAt(landing.x, landing.y);
+    if (sealsRoom) stoneRoomSealed = true;
+    if (mode === 'battle') {
+      narrate('Wild Plains', 'You left the encounter. Your allies returned to reserve.');
+    } else if (party.some(ally => ally.position)) {
+      narrate('Party', 'Your allies returned to reserve as you crossed to the next board.');
+    }
+    mode = 'explore';
+    previewedEnemy = null;
+    previewPinned = false;
+    enemies = nextEnemies;
+    for (const ally of party) {
+      ally.position = null;
+      ally.exhausted = false;
+    }
+  } else {
+    place(hero, target);
+    if (selectedAlly) narrate('Summoner', 'King selected.');
+  }
+  selectedAlly = null;
+  finishPlayerAction(hero);
+}
+
+const shortcuts = {
+  arrowup: [0,-1], w: [0,-1], arrowdown: [0,1], s: [0,1],
+  arrowleft: [-1,0], a: [-1,0], arrowright: [1,0], d: [1,0],
+  q: [-1,-1], e: [1,-1], z: [-1,1], c: [1,1]
+};
+window.addEventListener('keydown', event => {
+  if (event.altKey || event.ctrlKey || event.metaKey) return;
+  if (event.key === 'Escape' && selectedAlly) {
+    selectAlly(selectedAlly);
+    return;
+  }
+  const move = shortcuts[event.key.toLowerCase()];
+  if (!move) return;
+  event.preventDefault();
+  if (mode === 'battle' && event.repeat) return;
+  moveHero(...move);
+});
+
+document.querySelectorAll('.dpad button').forEach(button => {
+  button.addEventListener('click', () => moveHero(Number(button.dataset.dx), Number(button.dataset.dy)));
+});
+document.querySelector('#restart').addEventListener('click', restart);
+enemyPreview.addEventListener('click', () => {
+  previewedEnemy ??= enemies[0];
+  previewPinned = !previewPinned;
+  enemyPreview.setAttribute('aria-pressed', String(previewPinned));
+  animate();
+});
+world.addEventListener('pointermove', event => {
+  if (event.pointerType === 'touch') return;
+  boardPointer = {clientX: event.clientX, clientY: event.clientY};
+  animate();
+});
+world.addEventListener('pointerleave', () => {
+  boardPointer = null;
+  animate();
+});
+world.addEventListener('click', event => {
+  if (!playerCanAct()) return;
+  const point = worldPoint(event, boardOrigin(hero));
+  const x = Math.floor(point.x / tileSize);
+  const y = Math.floor(point.y / tileSize);
+  const square = {x, y};
+  if (!onBoard(square, boardOrigin(hero))) return;
+  const ally = allyAt(square);
+  const enemy = enemyAt(square);
+  if (ally) {
+    selectAlly(ally);
+  } else if (selectedAlly) {
+    if (occupies(hero, square)) selectAlly(selectedAlly);
+    else if (allyDestinations(selectedAlly).some(destination => occupies(destination, square))) {
+      if (selectedAlly.position) {
+        place(selectedAlly.position, square);
+        narrate(selectedAlly.kind.name, 'Moved.');
+      } else {
+        selectedAlly.position = actorAt(x, y);
+        narrate(selectedAlly.kind.name, 'Deployed. Select it on the board to see its moves.');
+      }
+      selectedAlly = null;
+      finishPlayerAction(square);
+    } else if (enemy) previewEnemy(enemy);
+  } else if (enemy && distance(hero, square) > 1) {
+    previewEnemy(enemy);
+  } else {
+    moveHero(x - hero.x, y - hero.y);
+  }
+});
+
+sprite(document.querySelector('#heroIcon').getContext('2d'), heroArt, heroPalette, 1, 1);
+restart();
+startEncounterEngine();
+</script>
+</body>
+</html>
