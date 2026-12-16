@@ -42,6 +42,9 @@ h2 { color: var(--gold); font: 700 11px/1.2 ui-monospace, monospace; letter-spac
 .party-action { width: 100%; padding: 5px; text-align: left; }
 .party-action[aria-pressed="true"] { border-color: var(--blue); }
 .party-action:disabled { opacity: .62; cursor: default; }
+.quest { margin-top: 12px; padding-top: 9px; border-top: 1px solid var(--line); }
+.quest h2 { margin-bottom: 4px; }
+#questStatus { margin: 0; color: var(--ink); font-size: 11px; }
 .frame {
   grid-column: 2;
   position: relative;
@@ -123,7 +126,7 @@ button:focus-visible, canvas:focus-visible { outline: 2px solid #ffe19c; }
 .southwest { grid-area: sw; }
 .south { grid-area: s; }
 .southeast { grid-area: se; }
-#restart { padding: 6px 10px; font-size: 12px; white-space: nowrap; }
+.header-actions button { padding: 6px 10px; font-size: 12px; white-space: nowrap; }
 .dialogue {
   display: flex;
   align-items: baseline;
@@ -177,6 +180,7 @@ button:focus-visible, canvas:focus-visible { outline: 2px solid #ffe19c; }
     <div><h1>Shogimon</h1><p class="location" id="location">Wild Plains</p></div>
     <div class="header-actions">
       <span class="screen-status" id="screenStatus">Explore</span>
+      <button id="restartDungeon" type="button" hidden>Restart dungeon</button>
       <button id="restart" type="button">Restart demo</button>
     </div>
   </header>
@@ -188,6 +192,10 @@ button:focus-visible, canvas:focus-visible { outline: 2px solid #ffe19c; }
       <template id="partyMemberTemplate">
         <button class="member party-action" type="button" aria-pressed="false"><canvas width="20" height="20" aria-hidden="true"></canvas><span><strong></strong><small></small></span></button>
       </template>
+      <section class="quest" aria-labelledby="questTitle">
+        <h2 id="questTitle">East Dungeon</h2>
+        <p id="questStatus" role="status"></p>
+      </section>
     </section>
     <figure class="frame">
       <canvas id="world" width="160" height="128" tabindex="0" aria-label="Game board. Use arrows or WASD to move the King. Q, E, Z and C step diagonally. To move an ally, select it and tap a highlighted square."></canvas>
@@ -220,8 +228,8 @@ button:focus-visible, canvas:focus-visible { outline: 2px solid #ffe19c; }
     </aside>
   </div>
   <section class="dialogue" aria-live="polite" aria-atomic="true">
-    <span id="speaker">Wild Plains</span>
-    <p id="message">Follow the trail east. Step past the edge to enter the next board.</p>
+    <span id="speaker">Quest</span>
+    <p id="message">Capture 4 monsters, then enter the dungeon in the east.</p>
   </section>
 </main>
 <!-- Fairy-Stockfish engine code is GPL-3.0-or-later. Corresponding source and license
@@ -247,9 +255,9 @@ const variant = [
   'maxFile = j',
   'maxRank = 8',
   'castling = false',
-  'checking = false',
-  'king = -',
-  'commoner = k',
+  'checking = true',
+  'king = k',
+  'commoner = -',
   'pawn = -',
   'knight = -',
   'bishop = -',
@@ -284,7 +292,8 @@ async function openEmbeddedEncounterEngine(wasmBinary) {
     search(fen) {
       const pieces = fen.split(' ', 1)[0];
       const baseRules = /[nfw]/i.test(pieces) ? roomVariant : variant;
-      const rules = /s/i.test(pieces) ? baseRules + '\nsilver = s' : baseRules;
+      const silverRules = /s/i.test(pieces) ? baseRules + '\nsilver = s' : baseRules;
+      const rules = pieces.includes('k') ? silverRules : silverRules + '\npassOnStalemateBlack = true';
       const started = performance.now();
       const raw = engine.run(rules, fen, '', 'depth', 16);
       const elapsedMs = performance.now() - started;
@@ -322,11 +331,14 @@ const viewHeight = 8;
 const mapWidth = 40;
 const mapHeight = 24;
 const stoneRoom = {x: 30, y: 8, entranceY: 13};
+const chestSquare = {x: stoneRoom.x + viewWidth / 2 - 1, y: stoneRoom.y};
+const dungeonPartySize = 5;
 const encounterDistance = 3;
 const motionMs = 105;
 const reactions = 420;
 const world = document.querySelector('#world');
 const context = world.getContext('2d');
+const boardFrame = world.closest('.frame');
 const locationLabel = document.querySelector('#location');
 const screenStatus = document.querySelector('#screenStatus');
 const speaker = document.querySelector('#speaker');
@@ -338,6 +350,8 @@ const enemyPreview = document.querySelector('#enemyPreview');
 const portrait = document.querySelector('#portrait');
 const partyMembers = document.querySelector('#partyMembers');
 const partyMemberTemplate = document.querySelector('#partyMemberTemplate');
+const questStatus = document.querySelector('#questStatus');
+const restartDungeonButton = document.querySelector('#restartDungeon');
 const engineStatus = document.querySelector('#engineStatus');
 
 function embeddedWasmBytes() {
@@ -563,15 +577,31 @@ const silverKind = {
   wildMoves: kingMoves.filter(({x, y}) => y > 0 || (x && y)),
   wildLetter: 's', alliedLetter: 'S'
 };
+// Scenarios can use this kind to give the enemy side a royal King.
+const royalKingKind = {
+  name: 'King', art: heroArt, palette: heroPalette, detail: 'Royal · one square',
+  moves: kingMoves, wildLetter: 'k', royal: true
+};
 
 function noise(x, y) {
   return (Math.imul(x * 31 + 183, y * 43 + 191) ^ Math.imul(x + y + 351, 1597334677)) >>> 0;
 }
 
+function hasDungeonParty() {
+  return party.length + 1 >= dungeonPartySize;
+}
+
+function isChestSquare(x, y) {
+  return trophyChest !== 'hidden' && y === chestSquare.y && (x === chestSquare.x || x === chestSquare.x + 1);
+}
+
 function tileAt(x, y) {
   if (x < 0 || y < 0 || x >= mapWidth || y >= mapHeight) return 'void';
   if (onBoard({x, y}, stoneRoom)) {
-    if (x === stoneRoom.x && y === stoneRoom.entranceY) return stoneRoomSealed ? 'gate' : 'path';
+    if (isChestSquare(x, y)) return 'chest';
+    if (x === stoneRoom.x && y === stoneRoom.entranceY) {
+      return stoneRoomSealed || !hasDungeonParty() ? 'gate' : 'path';
+    }
     const edge = x === stoneRoom.x || x === stoneRoom.x + viewWidth - 1
       || y === stoneRoom.y || y === stoneRoom.y + viewHeight - 1;
     return edge ? 'wall' : 'floor';
@@ -587,8 +617,12 @@ function tileAt(x, y) {
   return 'grass';
 }
 
+function passableTerrain(type) {
+  return ['grass', 'brush', 'flower', 'path', 'floor'].includes(type);
+}
+
 function passable(x, y) {
-  return ['grass', 'brush', 'flower', 'path', 'floor'].includes(tileAt(x, y));
+  return passableTerrain(tileAt(x, y));
 }
 
 function fill(ctx, color, x, y, w, h) {
@@ -605,10 +639,63 @@ function sprite(ctx, art, palette, x, y) {
   });
 }
 
+function paintFieldEdge(ctx, terrain, variation) {
+  if (terrain === 'gate') {
+    fill(ctx, '#292834', 0, 0, 16, 4);
+    fill(ctx, '#79644d', 2, 2, 12, 1);
+    for (const x of [2, 5, 8, 11, 14]) fill(ctx, '#94816b', x, 0, 1, 5);
+    fill(ctx, '#c39558', 6, 2, 4, 3);
+    fill(ctx, '#523d39', 8, 3, 1, 1);
+    return;
+  }
+  if (terrain === 'wall') {
+    fill(ctx, '#292834', 0, 0, 16, 5);
+    const offset = variation % 2 ? 2 : 0;
+    fill(ctx, '#666172', offset, 0, 7, 4);
+    fill(ctx, '#5c5868', offset + 8, 0, 7, 4);
+    fill(ctx, '#85808a', offset, 3, 7, 1);
+    return;
+  }
+  if (terrain === 'water') {
+    fill(ctx, '#41695f', 0, 0, 16, 3);
+    fill(ctx, '#62877a', 0, 3, 16, 1);
+    fill(ctx, '#8ba291', variation % 8, 4, 6, 1);
+    return;
+  }
+  if (terrain === 'tree') {
+    fill(ctx, colors.oak[0], 0, 0, 16, 3);
+    const centers = [3 + variation % 4, 12 + variation % 3];
+    for (const [index, center] of centers.entries()) {
+      const widths = [13, 13, 12, 11, 9, 7, 5, 3];
+      const depth = 6 + (variation + index) % 3;
+      for (let y = 0; y < depth; y++) {
+        const width = widths[y];
+        const left = center - Math.floor(width / 2);
+        fill(ctx, colors.oak[0], left, y, width, 1);
+        if (width > 4) fill(ctx, colors.oak[1], left + 1, y, width - 3, 1);
+        if (y > 1 && y < depth - 1) fill(ctx, colors.oak[2], left + 2, y, 3, 1);
+      }
+      fill(ctx, colors.oak[3], center - 3, 3, 2, 1);
+    }
+    return;
+  }
+  fill(ctx, '#47493d', 0, 0, 16, 2);
+  for (const x of [0, 8]) {
+    const depth = 4 + (variation + x) % 3;
+    fill(ctx, '#56574b', x, 1, 8, depth - 2);
+    fill(ctx, '#77766a', x + 1, 0, 6, depth - 1);
+    fill(ctx, '#aba18b', x + 2, depth - 2, 4, 1);
+  }
+}
+
 function tileTexture(type, variation) {
   const buffer = document.createElement('canvas');
   buffer.width = buffer.height = tileSize;
   const ctx = buffer.getContext('2d');
+  if (type.startsWith('edge-')) {
+    paintFieldEdge(ctx, type.slice(5), variation);
+    return buffer;
+  }
   if (type === 'gate') {
     fill(ctx, '#25242e', 0, 0, 16, 16);
     fill(ctx, '#676374', 1, 0, 2, 16);
@@ -732,7 +819,11 @@ function onBoard(position, board) {
 
 let hero, wildUnits, enemies, party, selectedAlly, mode, turn, timer, frameId;
 let gameNumber = 0;
+let illegalMoveUntil = 0;
+let illegalMoveShake;
 let stoneRoomSealed = false;
+let enteredStoneRoom = false;
+let trophyChest = 'hidden';
 let boardPointer = null;
 let previewPinned = false;
 let previewedEnemy = null;
@@ -797,7 +888,7 @@ function updateEnemyChoices(shownEnemy) {
 }
 
 function playerCanAct() {
-  return mode !== 'lost' && turn === 'hero';
+  return (mode === 'explore' || mode === 'battle') && turn === 'hero';
 }
 
 function narrate(source, line) {
@@ -808,12 +899,20 @@ function narrate(source, line) {
 function updateStatus() {
   const enemy = previewedEnemy ?? enemies[0];
   const enemyTurn = enemies.length === 1 ? enemies[0].kind.name + '’s move' : 'Enemies’ move';
-  locationLabel.textContent = onBoard(hero, stoneRoom)
+  const inDungeon = onBoard(hero, stoneRoom);
+  restartDungeonButton.hidden = !inDungeon;
+  locationLabel.textContent = inDungeon
     ? stoneRoomSealed ? 'Stone Room · Gate locked' : 'Stone Room'
     : 'Wild Plains';
   screenStatus.dataset.mode = mode;
-  screenStatus.textContent = mode === 'battle' ? (turn === 'hero' ? 'Your move' : enemyTurn)
-    : mode === 'lost' ? 'Captured' : 'Explore';
+  screenStatus.textContent = mode === 'battle' ? (turn === 'hero' ? (summonerInCheck() ? 'In check' : 'Your move') : enemyTurn)
+    : mode === 'lost' ? 'Checkmate' : mode === 'drawn' ? 'Stalemate' : 'Explore';
+  const objective = trophyChest === 'open' ? 'Trophy collected'
+    : trophyChest === 'closed' ? 'Open the chest'
+    : enteredStoneRoom ? 'Dungeon entered'
+    : hasDungeonParty() ? 'Enter the east dungeon'
+    : `Capture monsters (${party.length}/${dungeonPartySize - 1})`;
+  if (questStatus.textContent !== objective) questStatus.textContent = objective;
   updateEnemyChoices(enemy);
   encounterName.textContent = enemy ? enemy.kind.name : '';
   encounterName.hidden = !enemy;
@@ -836,31 +935,66 @@ function updateStatus() {
   }
 }
 
-function restart() {
+function resetTurn() {
   clearTimeout(timer);
   gameNumber++;
+  illegalMoveUntil = 0;
+  illegalMoveShake?.cancel();
+  selectedAlly = null;
+  mode = 'explore';
+  turn = 'hero';
+  previewedEnemy = null;
+  previewPinned = false;
+}
+
+function dungeonEnemies() {
+  return [
+    {kind: knightKind, position: actorAt(35, 12)},
+    {kind: ferzKind, position: actorAt(34, 10)},
+    {kind: wazirKind, position: actorAt(36, 13)}
+  ];
+}
+
+function restart() {
+  resetTurn();
   stoneRoomSealed = false;
+  enteredStoneRoom = false;
+  trophyChest = 'hidden';
   hero = actorAt(5, 11);
   wildUnits = [
     {kind: frogKind, position: actorAt(7, 10)},
     {kind: tigerKind, position: actorAt(14, 9)},
     {kind: elephantKind, position: actorAt(24, 11)},
     {kind: silverKind, position: actorAt(24, 5)},
-    {kind: knightKind, position: actorAt(35, 12)},
-    {kind: ferzKind, position: actorAt(34, 10)},
-    {kind: wazirKind, position: actorAt(36, 13)}
+    ...dungeonEnemies()
   ];
   enemies = enemiesOnBoard(boardOrigin(hero));
   party = [];
   partyMembers.replaceChildren();
-  selectedAlly = null;
-  mode = 'explore';
-  turn = 'hero';
-  previewedEnemy = null;
-  previewPinned = false;
-  narrate('Wild Plains', 'A Frog waits on the trail. Recruit it before heading east to the Blind Tiger.');
+  narrate('Quest', `Capture ${dungeonPartySize - 1} monsters, then enter the dungeon in the east.`);
   updateStatus();
   animate();
+}
+
+function restartDungeon() {
+  if (!onBoard(hero, stoneRoom)) return;
+  resetTurn();
+  trophyChest = 'hidden';
+  stoneRoomSealed = true;
+  enteredStoneRoom = true;
+  hero = actorAt(stoneRoom.x + 1, stoneRoom.entranceY);
+  enemies = dungeonEnemies();
+  wildUnits = [...wildUnits.filter(unit => !onBoard(unit.position, stoneRoom)), ...enemies];
+  party = party.filter(ally => {
+    if (ally.recruitedInDungeon) {
+      ally.button.remove();
+      return false;
+    }
+    ally.position = null;
+    ally.exhausted = false;
+    return true;
+  });
+  finishPlayerAction(hero);
 }
 
 function legalMoves(actor, moves) {
@@ -873,15 +1007,75 @@ function allyAt(square) {
   return party.find(ally => occupies(ally.position, square));
 }
 
-function allyDestinations(ally) {
-  if (ally.position) {
-    return legalMoves(ally.position, ally.kind.moves).filter(square => !occupies(hero, square) && !allyAt(square));
-  }
-  return legalMoves(hero, kingMoves).filter(square => !allyAt(square) && !enemyAt(square));
+function threatens(unit, square, wild) {
+  if (!unit.position || !onBoard(unit.position, boardOrigin(square))) return false;
+  const moves = wild ? unit.kind.wildMoves ?? unit.kind.moves : unit.kind.moves;
+  return moves.some(({x, y}) => unit.position.x + x === square.x && unit.position.y + y === square.y);
+}
+
+function summonerSafeAt(square, opponents = enemies, capturedAt = null) {
+  return !opponents.some(unit => !occupies(capturedAt, unit.position) && threatens(unit, square, true));
+}
+
+function summonerInCheck() {
+  return !summonerSafeAt(hero);
+}
+
+function enemyKing() {
+  return enemies.find(unit => unit.kind.royal);
+}
+
+function enemyKingSafeAt(square, capturedAt = null) {
+  return !threatens({kind: royalKingKind, position: hero}, square, false)
+    && !party.some(ally => ally.position && !occupies(capturedAt, ally.position) && threatens(ally, square, false));
+}
+
+function allyDestinations(ally, includeUnsafe = false) {
+  const destinations = ally.position
+    ? legalMoves(ally.position, ally.kind.moves).filter(square => !occupies(hero, square) && !allyAt(square) && !enemyAt(square)?.kind.royal)
+    : legalMoves(hero, kingMoves).filter(square => !allyAt(square) && !enemyAt(square));
+  return includeUnsafe ? destinations : destinations.filter(square => summonerSafeAt(hero, enemies, square));
 }
 
 function enemyDestinations(unit) {
-  return legalMoves(unit.position, unit.kind.wildMoves ?? unit.kind.moves).filter(square => !enemyAt(square));
+  const king = enemyKing();
+  return legalMoves(unit.position, unit.kind.wildMoves ?? unit.kind.moves).filter(square => {
+    if (enemyAt(square) || occupies(hero, square)) return false;
+    return !king || enemyKingSafeAt(unit === king ? square : king.position, square);
+  });
+}
+
+function summonerMove(target) {
+  if (!passable(target.x, target.y) || allyAt(target)) return null;
+  const crossing = !onBoard(target, boardOrigin(hero));
+  if (!crossing) {
+    if (enemyAt(target)?.kind.royal) return null;
+    return {landing: target, crossing, unsafe: !summonerSafeAt(target, enemies, target)};
+  }
+  if (target.x !== hero.x && target.y !== hero.y) return null;
+  const nextEnemies = enemiesOnBoard(boardOrigin(target));
+  const sealsRoom = onBoard(target, stoneRoom) && nextEnemies.length > 0;
+  const landing = sealsRoom ? {x: target.x + 1, y: target.y} : target;
+  if (!passable(landing.x, landing.y) || nextEnemies.some(unit => occupies(unit.position, landing))) return null;
+  return {landing, crossing, nextEnemies, sealsRoom, unsafe: !summonerSafeAt(landing, nextEnemies)};
+}
+
+function hasSummonerReply() {
+  return kingMoves.some(({x, y}) => summonerMove({x: hero.x + x, y: hero.y + y})?.unsafe === false)
+    || party.some(ally => !ally.exhausted && allyDestinations(ally).length > 0);
+}
+
+function rejectMove(line) {
+  const now = performance.now();
+  if (now >= illegalMoveUntil && !window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
+    illegalMoveShake = boardFrame.animate([
+      {transform: 'none'}, {transform: 'translateX(-3px)'}, {transform: 'translateX(3px)'},
+      {transform: 'translateX(-2px)'}, {transform: 'none'}
+    ], {duration: 180});
+  }
+  illegalMoveUntil = now + 380;
+  if (message.textContent !== line) narrate('Summoner', line);
+  animate();
 }
 
 function selectAlly(ally) {
@@ -898,6 +1092,18 @@ function selectAlly(ally) {
   animate();
 }
 
+function clearEncounter() {
+  mode = 'explore';
+  turn = 'hero';
+  for (const member of party) member.exhausted = false;
+  const opensGate = stoneRoomSealed && onBoard(hero, stoneRoom);
+  if (opensGate) {
+    stoneRoomSealed = false;
+    trophyChest = 'closed';
+  }
+  return opensGate;
+}
+
 function recruitEnemy(ally) {
   wildUnits = wildUnits.filter(unit => unit !== ally);
   enemies = enemies.filter(unit => unit !== ally);
@@ -905,6 +1111,7 @@ function recruitEnemy(ally) {
     previewedEnemy = null;
     previewPinned = false;
   }
+  ally.recruitedInDungeon = onBoard(ally.position, stoneRoom);
   ally.position = null;
   const button = partyMemberTemplate.content.firstElementChild.cloneNode(true);
   button.querySelector('strong').textContent = ally.kind.name;
@@ -914,16 +1121,23 @@ function recruitEnemy(ally) {
   button.addEventListener('click', () => selectAlly(ally));
   party.push(ally);
   partyMembers.append(button);
-  const opensGate = enemies.length === 0 && stoneRoomSealed && onBoard(hero, stoneRoom);
-  if (enemies.length === 0) {
-    mode = 'explore';
-    turn = 'hero';
-    for (const member of party) member.exhausted = false;
-  }
-  if (opensGate) stoneRoomSealed = false;
-  const detail = opensGate ? ' The Stone Room gate opened.'
+  const opensGate = enemies.length === 0 && clearEncounter();
+  const detail = opensGate ? ' The gate opened and a chest appeared at the north wall.'
+    : !enteredStoneRoom && party.length === dungeonPartySize - 1 ? ' The east dungeon is now open.'
     : enemies.length ? '' : ' Select it in the party panel to deploy it.';
   narrate('Party', ally.kind.name + ' joined your party.' + detail);
+}
+
+function openTrophyChest() {
+  if (hero.y !== chestSquare.y + 1 || hero.x < chestSquare.x - 1 || hero.x > chestSquare.x + 2) {
+    narrate('Chest', 'Stand next to the chest to open it.');
+    return;
+  }
+  trophyChest = 'open';
+  selectedAlly = null;
+  narrate('Trophy', "You've completed the Shogimon demo. Nice!");
+  updateStatus();
+  animate();
 }
 
 function worldPoint(event, board) {
@@ -953,20 +1167,86 @@ function markSquare(x, y, color) {
   }
 }
 
+const fieldSides = [
+  {dx: 0, dy: -1, angle: 0}, {dx: 1, dy: 0, angle: Math.PI / 2},
+  {dx: 0, dy: 1, angle: Math.PI}, {dx: -1, dy: 0, angle: -Math.PI / 2}
+];
+
+function drawFieldEdges(board, x, y, sx, sy, terrain) {
+  for (const {dx, dy, angle} of fieldSides) {
+    const next = {x: x + dx, y: y + dy};
+    if (onBoard(next, board)) continue;
+    const beyond = tileAt(next.x, next.y);
+    // The trim shows the boundary beyond this tile. It does not change legal moves.
+    if (beyond !== 'void' && (!passableTerrain(terrain) || passableTerrain(beyond))) continue;
+    const trim = beyond === 'void' ? (noise(x, y) % 4 === 0 ? 'stone' : 'tree')
+      : beyond === 'chest' ? 'wall' : beyond;
+    context.save();
+    const half = tileSize / 2;
+    context.translate(sx + half, sy + half);
+    context.rotate(angle);
+    context.drawImage(groundTile('edge-' + trim, x, y), -half, -half);
+    context.restore();
+  }
+}
+
+function drawCheckMark(actor, board, time) {
+  const position = atTime(actor, time);
+  const x = position.x - board.x * tileSize + 7;
+  const y = Math.max(0, position.y - board.y * tileSize - 10);
+  fill(context, '#442421', x - 2, y, 7, 9);
+  fill(context, '#ffc76c', x, y + 1, 3, 4);
+  fill(context, '#ffe7a4', x, y + 6, 3, 2);
+}
+
+function drawTrophyChest() {
+  const x = (chestSquare.x - stoneRoom.x) * tileSize;
+  fill(context, '#36303a', x, 0, 32, 16);
+  fill(context, '#25222c', x + 1, 1, 30, 14);
+  fill(context, '#3e2c26', x + 3, 2, 26, 13);
+  if (trophyChest === 'open') {
+    fill(context, '#ac7450', x + 4, 2, 24, 5);
+    fill(context, '#5a392c', x + 5, 3, 22, 5);
+    fill(context, '#f4c85d', x + 11, 3, 10, 4);
+    fill(context, '#5a392c', x + 12, 4, 8, 2);
+    fill(context, '#ffe18a', x + 14, 2, 4, 6);
+    fill(context, '#e9ad46', x + 15, 8, 2, 2);
+    fill(context, '#f4c85d', x + 13, 10, 6, 1);
+  } else {
+    fill(context, '#b47a4e', x + 4, 3, 24, 6);
+    fill(context, '#daa16b', x + 6, 3, 20, 1);
+    fill(context, '#9b653d', x + 5, 6, 22, 2);
+  }
+  fill(context, '#8c5038', x + 4, 11, 24, 3);
+  fill(context, '#c38e57', x + 4, 11, 24, 1);
+  fill(context, '#b2844b', x + 6, 11, 2, 3);
+  fill(context, '#b2844b', x + 24, 11, 2, 3);
+  if (trophyChest === 'closed') {
+    fill(context, '#e9bb68', x + 14, 8, 4, 5);
+    fill(context, '#583c36', x + 15, 10, 2, 2);
+  }
+}
+
 function draw(time) {
   const board = boardOrigin(hero);
   const right = board.x + viewWidth;
   const bottom = board.y + viewHeight;
+  const outdoors = !onBoard(hero, stoneRoom);
   const inBattle = mode === 'battle';
   const moves = selectedAlly ? allyDestinations(selectedAlly)
-    : inBattle && turn === 'hero' ? legalMoves(hero, kingMoves).filter(square => !allyAt(square)) : [];
+    : inBattle && turn === 'hero' ? legalMoves(hero, kingMoves)
+      .filter(square => summonerMove(square)?.unsafe === false) : [];
   const inspected = !enemyPreview.disabled && (hoveringEnemy(board, time) ?? (previewPinned ? previewedEnemy ?? enemies[0] : null));
   const threats = inspected ? enemyDestinations(inspected) : [];
   for (let y = board.y; y < bottom; y++) {
     for (let x = board.x; x < right; x++) {
       const sx = (x - board.x) * tileSize;
       const sy = (y - board.y) * tileSize;
-      context.drawImage(groundTile(tileAt(x, y), x, y), sx, sy);
+      const terrain = tileAt(x, y);
+      if (terrain !== 'chest') context.drawImage(groundTile(terrain, x, y), sx, sy);
+      if (outdoors && (x === board.x || x === right - 1 || y === board.y || y === bottom - 1)) {
+        drawFieldEdges(board, x, y, sx, sy, terrain);
+      }
       if (inBattle || selectedAlly) {
         fill(context, '#1f372128', sx, sy, 16, 1);
         fill(context, '#1f372128', sx, sy, 1, 16);
@@ -984,8 +1264,9 @@ function draw(time) {
       }
     }
   }
+  if (!outdoors && trophyChest !== 'hidden') drawTrophyChest();
   const actors = [];
-  if (mode !== 'lost') actors.push({position: hero, kind: {art: heroArt, palette: heroPalette}, friendly: true});
+  actors.push({position: hero, kind: royalKingKind, friendly: true});
   for (const ally of party) {
     if (ally.position) actors.push({position: ally.position, kind: ally.kind, friendly: true});
   }
@@ -1009,6 +1290,9 @@ function draw(time) {
       if (!actor.friendly && moves.some(move => occupies(actor.position, move))) markSquare(sx, sy, '#ffe399');
     });
   }
+  if (summonerInCheck() || time < illegalMoveUntil) drawCheckMark(hero, board, time);
+  const king = enemyKing();
+  if (king && !enemyKingSafeAt(king.position)) drawCheckMark(king.position, board, time);
 }
 
 function renderFrame(time) {
@@ -1016,7 +1300,7 @@ function renderFrame(time) {
   draw(time);
   const endsAt = Math.max(hero.started, ...enemies.map(unit => unit.position.started),
     ...party.map(ally => ally.position?.started ?? 0)) + motionMs;
-  if (time < endsAt) animate();
+  if (time < Math.max(endsAt, illegalMoveUntil)) animate();
 }
 
 function animate() {
@@ -1084,17 +1368,25 @@ function buildTigerEndgame(board) {
   const plies = new Uint16Array(stateCount);
   const remaining = new Uint8Array(stateCount);
   const predecessors = Array.from({length: stateCount}, () => []);
-  const solved = [];
+  const mates = [];
+  const captures = [];
   for (const kingSquare of openSquares) {
     for (const tigerSquare of openSquares) {
       if (kingSquare === tigerSquare) continue;
       for (let side = 0; side < 2; side++) {
         const state = stateIndex(kingSquare, tigerSquare, side);
-        const destinations = side === 0 ? kingSteps[kingSquare] : tigerSteps[tigerSquare];
-        if (destinations.includes(side === 0 ? tigerSquare : kingSquare)) {
+        if (side === 0 && kingSteps[kingSquare].includes(tigerSquare)) {
           outcome[state] = 1;
           plies[state] = 1;
-          solved.push(state);
+          captures.push(state);
+          continue;
+        }
+        const destinations = side === 0
+          ? kingSteps[kingSquare].filter(square => !tigerSteps[tigerSquare].includes(square))
+          : tigerSteps[tigerSquare].filter(square => square !== kingSquare);
+        if (side === 0 && destinations.length === 0 && tigerSteps[tigerSquare].includes(kingSquare)) {
+          outcome[state] = -1;
+          mates.push(state);
           continue;
         }
         // The demo passes the Tiger's turn when it has no legal steps.
@@ -1107,8 +1399,9 @@ function buildTigerEndgame(board) {
       }
     }
   }
-  // Work backward from immediate captures. A single losing reply wins the
+  // Work backward from captures and checkmates. A single losing reply wins the
   // previous turn. If every reply is winning, that previous turn loses.
+  const solved = mates.concat(captures);
   for (let index = 0; index < solved.length; index++) {
     const next = solved[index];
     for (const state of predecessors[next]) {
@@ -1151,11 +1444,11 @@ function chooseTigerDefense(board, tiger, moves, preferred) {
 }
 
 function fallbackEnemyMove(moves) {
-  const capture = moves.find(({square}) => occupies(hero, square)) ?? moves.find(({square}) => allyAt(square));
+  const capture = moves.find(({square}) => allyAt(square));
   if (capture) return capture;
   const threats = legalMoves(hero, kingMoves);
   for (const ally of party) {
-    if (ally.position) threats.push(...allyDestinations(ally));
+    if (ally.position) threats.push(...allyDestinations(ally, true));
   }
   const safe = moves.filter(({square}) => !threats.some(threat => occupies(threat, square)));
   const replies = safe.length ? safe : [...moves];
@@ -1193,21 +1486,24 @@ async function moveEnemy() {
   }
 
   if (choice) place(choice.unit.position, choice.square);
-  if (choice && occupies(hero, choice.square)) {
-    mode = 'lost';
-    narrate(choice.unit.kind.name, 'Your summoner was captured. Restart to try a different approach.');
+  turn = 'hero';
+  const captured = choice && allyAt(choice.square);
+  if (captured) {
+    captured.position = null;
+    captured.exhausted = true;
+  }
+  const checked = summonerInCheck();
+  if (!hasSummonerReply()) {
+    mode = checked ? 'lost' : 'drawn';
+    narrate('Summoner', checked ? 'Checkmate. The Summoner has no legal escape.' : 'Stalemate. You have no legal move.');
+  } else if (checked) {
+    narrate('Summoner', 'Check! Move to safety or capture the attacker.');
+  } else if (captured) {
+    narrate(choice.unit.kind.name, captured.kind.name + ' was captured and is recovering until this encounter ends.');
+  } else if (choice && enemies.length > 1) {
+    narrate('Your move', choice.unit.kind.name + ' moved.');
   } else {
-    turn = 'hero';
-    const captured = choice && allyAt(choice.square);
-    if (captured) {
-      captured.position = null;
-      captured.exhausted = true;
-      narrate(choice.unit.kind.name, captured.kind.name + ' was captured and is recovering until this encounter ends.');
-    } else if (choice && enemies.length > 1) {
-      narrate('Your move', choice.unit.kind.name + ' moved.');
-    } else {
-      narrate('Your move', 'Move the King or select an ally.');
-    }
+    narrate('Your move', 'Move the King or select an ally.');
   }
   updateStatus();
   animate();
@@ -1229,8 +1525,22 @@ function finishPlayerAction(position) {
       }
     }
     if (mode === 'battle') {
-      waitForEnemy();
-      return;
+      const king = enemyKing();
+      if (!king || enemies.some(unit => enemyDestinations(unit).length > 0)) {
+        waitForEnemy();
+        return;
+      }
+      if (enemyKingSafeAt(king.position)) {
+        mode = 'drawn';
+        narrate('Summoner', 'Stalemate. The enemy King has no legal move.');
+      } else {
+        wildUnits = wildUnits.filter(unit => !enemies.includes(unit));
+        enemies = [];
+        previewedEnemy = null;
+        const opened = clearEncounter();
+        narrate('Summoner', opened ? 'Enemy King checkmated. The gate opened and a chest appeared at the north wall.'
+          : 'Enemy King checkmated.');
+      }
     }
   }
   updateStatus();
@@ -1241,18 +1551,28 @@ function moveHero(dx, dy) {
   if (!playerCanAct()) return;
   if ((!dx && !dy) || Math.abs(dx) > 1 || Math.abs(dy) > 1) return;
   const target = {x: hero.x + dx, y: hero.y + dy};
-  if (!passable(target.x, target.y) || allyAt(target)) {
-    if (tileAt(target.x, target.y) === 'gate') narrate('Stone Room', 'Defeat the remaining enemies to open the gate.');
+  if (onBoard(hero, stoneRoom) && isChestSquare(target.x, target.y)) {
+    openTrophyChest();
     return;
   }
-  const crossing = !onBoard(target, boardOrigin(hero));
-  if (crossing) {
-    const nextEnemies = enemiesOnBoard(boardOrigin(target));
-    const sealsRoom = onBoard(target, stoneRoom) && nextEnemies.length > 0;
-    const landing = sealsRoom ? {x: target.x + 1, y: target.y} : target;
-    if ((dx && dy) || !passable(landing.x, landing.y) || nextEnemies.some(unit => occupies(unit.position, landing))) return;
-    hero = actorAt(landing.x, landing.y);
-    if (sealsRoom) stoneRoomSealed = true;
+  const move = summonerMove(target);
+  if (!move) {
+    if (tileAt(target.x, target.y) === 'gate') {
+      rejectMove(stoneRoomSealed ? 'Defeat the remaining enemies to open the gate.'
+        : `The east dungeon requires a party of ${dungeonPartySize}, including the Summoner.`);
+    } else {
+      rejectMove(enemyAt(target)?.kind.royal ? 'Win by checkmating the enemy King.' : 'The Summoner cannot move there.');
+    }
+    return;
+  }
+  if (move.unsafe) {
+    rejectMove('That move would leave the Summoner in check.');
+    return;
+  }
+  if (move.crossing) {
+    hero = actorAt(move.landing.x, move.landing.y);
+    if (onBoard(hero, stoneRoom)) enteredStoneRoom = true;
+    if (move.sealsRoom) stoneRoomSealed = true;
     if (mode === 'battle') {
       narrate('Wild Plains', 'You left the encounter. Your allies returned to reserve.');
     } else if (party.some(ally => ally.position)) {
@@ -1261,13 +1581,13 @@ function moveHero(dx, dy) {
     mode = 'explore';
     previewedEnemy = null;
     previewPinned = false;
-    enemies = nextEnemies;
+    enemies = move.nextEnemies;
     for (const ally of party) {
       ally.position = null;
       ally.exhausted = false;
     }
   } else {
-    place(hero, target);
+    place(hero, move.landing);
     if (selectedAlly) narrate('Summoner', 'King selected.');
   }
   selectedAlly = null;
@@ -1296,6 +1616,7 @@ document.querySelectorAll('.dpad button').forEach(button => {
   button.addEventListener('click', () => moveHero(Number(button.dataset.dx), Number(button.dataset.dy)));
 });
 document.querySelector('#restart').addEventListener('click', restart);
+restartDungeonButton.addEventListener('click', restartDungeon);
 enemyPreview.addEventListener('click', () => {
   previewedEnemy ??= enemies[0];
   previewPinned = !previewPinned;
@@ -1318,6 +1639,10 @@ world.addEventListener('click', event => {
   const y = Math.floor(point.y / tileSize);
   const square = {x, y};
   if (!onBoard(square, boardOrigin(hero))) return;
+  if (isChestSquare(x, y)) {
+    openTrophyChest();
+    return;
+  }
   const ally = allyAt(square);
   const enemy = enemyAt(square);
   if (ally) {
@@ -1334,7 +1659,10 @@ world.addEventListener('click', event => {
       }
       selectedAlly = null;
       finishPlayerAction(square);
+    } else if (allyDestinations(selectedAlly, true).some(destination => occupies(destination, square))) {
+      rejectMove('That move would leave the Summoner in check.');
     } else if (enemy) previewEnemy(enemy);
+    else rejectMove('That ally cannot move there.');
   } else if (enemy && distance(hero, square) > 1) {
     previewEnemy(enemy);
   } else {
