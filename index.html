@@ -3,25 +3,25 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="theme-color" content="#141e17">
+<meta name="theme-color" content="#102723">
 <title>Shogimon — Wild Plains</title>
 <style>
 :root {
   color-scheme: dark;
-  --background: #141e17;
-  --panel: #20291e;
-  --line: #49513b;
-  --gold: #d6ba7b;
-  --ink: #f4e8cb;
-  --muted: #bec1a4;
-  --blue: #85bfdb;
-  --red: #f2937d;
+  --background: #102723;
+  --panel: #1b342e;
+  --line: #4b6955;
+  --gold: #f2cd76;
+  --ink: #fff2cf;
+  --muted: #c0d2bb;
+  --blue: #92dafb;
+  --red: #ffa494;
 }
 * { box-sizing: border-box; }
 body {
   margin: 0;
   min-height: 100svh;
-  background: radial-gradient(ellipse at 50% 6%, #303b26, transparent 65%), var(--background);
+  background: radial-gradient(ellipse at 50% 6%, #265247, transparent 65%), var(--background);
   color: var(--ink);
   font: 15px/1.45 system-ui, sans-serif;
 }
@@ -32,11 +32,11 @@ header { display: flex; align-items: center; justify-content: space-between; gap
 h1 { margin: 0; font: 700 clamp(28px, 5vw, 47px)/1 Georgia, serif; letter-spacing: -.045em; }
 .location { margin: 5px 0 0; color: var(--gold); font-size: 12px; letter-spacing: .13em; text-transform: uppercase; }
 .layout { display: grid; grid-template-columns: minmax(140px, .88fr) minmax(0, 4fr) minmax(168px, 1.1fr); gap: 13px; align-items: start; }
-.side { background: var(--panel); border: 1px solid var(--line); padding: 12px; box-shadow: inset 0 0 0 2px #1a231a; }
+.side { background: var(--panel); border: 1px solid var(--line); padding: 12px; box-shadow: inset 0 0 0 2px #142a26; }
 h2 { color: var(--gold); font: 700 11px/1.2 ui-monospace, monospace; letter-spacing: .1em; text-transform: uppercase; margin: 0 0 9px; }
 .member { display: flex; align-items: center; gap: 7px; margin: 0 0 9px; }
 .member:last-child { margin-bottom: 0; }
-.member canvas { flex: none; width: 32px; height: 32px; image-rendering: pixelated; background: #151f18; border: 1px solid #454e3b; }
+.member canvas { flex: none; width: 32px; height: 32px; image-rendering: pixelated; background: #102725; border: 1px solid var(--line); }
 .member strong { display: block; font-size: 12px; color: var(--blue); }
 .member small { display: block; color: var(--muted); font-size: 11px; }
 .party-action { width: 100%; padding: 5px; text-align: left; }
@@ -51,16 +51,16 @@ h2 { color: var(--gold); font: 700 11px/1.2 ui-monospace, monospace; letter-spac
   min-width: 0;
   margin: 0;
   padding: 4px;
-  background: #152018;
-  border: 1px solid #a68c58;
-  box-shadow: 0 0 0 2px #141c15, 0 8px 26px #0c140d98;
+  background: #102725;
+  border: 1px solid #d0a759;
+  box-shadow: 0 0 0 2px #10211e, 0 8px 26px #09191698;
 }
 #world {
   display: block;
   width: 100%;
   aspect-ratio: 5 / 4;
   image-rendering: pixelated;
-  background: #698440;
+  background: #a3c95d;
   outline-offset: -3px;
   touch-action: manipulation;
   cursor: crosshair;
@@ -68,8 +68,8 @@ h2 { color: var(--gold); font: 700 11px/1.2 ui-monospace, monospace; letter-spac
 .screen-status {
   padding: 4px 7px;
   color: #f7e9c4;
-  background: #142019ed;
-  border: 1px solid #b19e6c;
+  background: #122923ed;
+  border: 1px solid #bf9d5c;
   font: 700 10px/1 ui-monospace, monospace;
   letter-spacing: .08em;
   text-transform: uppercase;
@@ -82,12 +82,12 @@ h2 { color: var(--gold); font: 700 11px/1.2 ui-monospace, monospace; letter-spac
   place-items: center;
   width: 100%;
   padding: 5px 0;
-  border: 1px solid #4e503a;
-  background: radial-gradient(ellipse, #554734, #202820 72%);
+  border: 1px solid var(--line);
+  background: radial-gradient(ellipse, #546345, #1e3931 72%);
 }
 .portrait-wrap[aria-pressed="true"] { border-color: var(--red); }
 .portrait-wrap[hidden] { display: none; }
-.portrait-wrap:disabled { cursor: default; background: #202820; border-color: #4e503a; }
+.portrait-wrap:disabled { cursor: default; background: var(--panel); border-color: var(--line); }
 .portrait-wrap:disabled .move-label { display: none; }
 .move-label { color: var(--muted); font-size: 10px; }
 #portrait { display: block; width: 70px; aspect-ratio: 1; image-rendering: pixelated; }
@@ -112,14 +112,14 @@ h2 { color: var(--gold); font: 700 11px/1.2 ui-monospace, monospace; letter-spac
 }
 button {
   color: var(--ink);
-  background: #293426;
-  border: 1px solid #606649;
+  background: #29483b;
+  border: 1px solid #648469;
   border-radius: 3px;
   cursor: pointer;
   touch-action: manipulation;
 }
-button:hover { background: #38442e; border-color: var(--gold); }
-button:active { background: #514a31; }
+button:hover { background: #37604b; border-color: var(--gold); }
+button:active { background: #675438; }
 button:focus-visible, canvas:focus-visible { outline: 2px solid #ffe19c; }
 .dpad button { height: 34px; padding: 0; font-size: 18px; line-height: 1; touch-action: none; }
 .northwest { grid-area: nw; }
@@ -138,7 +138,7 @@ button:focus-visible, canvas:focus-visible { outline: 2px solid #ffe19c; }
   min-height: 53px;
   margin: 12px 0 0;
   padding: 10px 12px;
-  background: #20291e;
+  background: var(--panel);
   border: 1px solid var(--line);
 }
 #speaker { color: var(--gold); font: 700 11px/1.3 ui-monospace, monospace; text-transform: uppercase; letter-spacing: .08em; white-space: nowrap; }
@@ -328,6 +328,11 @@ const variant = [
 ].join('\n');
 // Enable the extra piece types only when they appear in the position.
 const roomVariant = variant.replace('knight = -', 'knight = n') + '\ncustomPiece5 = f:F\ncustomPiece6 = w:W';
+const compoundPieces = [
+  ['c', 'customPiece7 = c:DA'],
+  ['i', 'customPiece8 = i:FD'],
+  ['h', 'customPiece9 = h:WA']
+];
 
 async function openEmbeddedEncounterEngine(wasmBinary) {
   // Emscripten still asks for a file identifier even with bytes supplied.
@@ -342,9 +347,13 @@ async function openEmbeddedEncounterEngine(wasmBinary) {
     name: name.split('\n')[0],
     search(fen) {
       const pieces = fen.split(' ', 1)[0];
-      const baseRules = /[nfw]/i.test(pieces) ? roomVariant : variant;
-      const silverRules = /s/i.test(pieces) ? baseRules + '\nsilver = s' : baseRules;
-      const rules = pieces.includes('k') ? silverRules : silverRules + '\npassOnStalemateBlack = true';
+      const kinds = pieces.toLowerCase();
+      let rules = /[nfw]/.test(kinds) ? roomVariant : variant;
+      for (const [letter, rule] of compoundPieces) {
+        if (kinds.includes(letter)) rules += '\n' + rule;
+      }
+      if (kinds.includes('s')) rules += '\nsilver = s';
+      if (!pieces.includes('k')) rules += '\npassOnStalemateBlack = true';
       const started = performance.now();
       const raw = engine.run(rules, fen, '', 'depth', 16);
       const elapsedMs = performance.now() - started;
@@ -381,6 +390,7 @@ const viewWidth = 10;
 const viewHeight = 8;
 const mapWidth = 40;
 const mapHeight = 24;
+const summonerStart = {x: 5, y: 11};
 const stoneRoom = {x: 30, y: 8, entranceY: 13};
 const chestSquare = {x: stoneRoom.x + viewWidth / 2 - 1, y: stoneRoom.y};
 const dungeonPartySize = 5;
@@ -509,13 +519,12 @@ function startEncounterEngine() {
 }
 
 const colors = {
-  grass: ['#7e9a4b', '#829d4d', '#7b9848', '#809a4a'],
-  path: ['#b7a16a', '#bea670', '#b29a61'],
-  dark: '#66863d',
-  deep: '#3b6236',
-  light: '#a2b65b',
-  oak: ['#263e30', '#345536', '#547043', '#748d47'],
-  water: '#466f64'
+  grass: ['#a3c95d', '#a5cb61', '#a0c65b', '#a2c95f'],
+  path: ['#f2cc77', '#f5d17c', '#efc874'],
+  oak: ['#113f37', '#196b4b', '#2f9c56', '#73c952'],
+  water: ['#24758c', '#459eb0', '#68bfbd', '#ade4bf'],
+  rock: ['#48415e', '#716184', '#9d85a5', '#d3b4ba'],
+  wall: ['#332645', '#645078', '#76608e', '#a48ab1']
 };
 const route = [12, 12, 12, 11, 11, 11, 10, 10, 10, 9, 9, 9, 8, 8, 8, 8, 9, 9, 10, 10, 10, 10, 11, 11, 11, 12, 12, 12, 13, 13];
 const trees = new Set(['2,7','3,6','4,6','5,5','7,5','8,4','9,4','6,13','5,14','4,15','7,15','8,16','3,12','2,13','12,4','13,4','14,3','15,4','18,5','19,5','20,5','20,6','21,7','16,13','17,14','18,14','20,15','22,13','24,6','26,5','27,6']);
@@ -528,12 +537,67 @@ const kingMoves = [
 const tigerMoves = kingMoves.filter(({x, y}) => x !== -1 || y !== 0);
 
 const heroArt = [
-  '000000000000000000', '000000000000000000', '000500050005000000',
-  '000560565065000000', '000566666665000000', '000155555551000000',
-  '000124444211000000', '000124144211000000', '000122222211000000',
-  '001332222331100000', '013333553333171000', '013335555333171000',
-  '013333553333173100', '001333333331713100', '001113333117111000',
-  '000011111111000000', '000011001100000000', '000110001100000000'
+  '000000111100000000', '000001555510000000', '000015544551000000',
+  '000015779751000000', '010017222271000000', '191017133171000000',
+  '161017233271000000', '161014882841000000', '161014488841000000',
+  '161155488455100000', '123155744755410000', '126154745754410000',
+  '161154754754410000', '161154744754410000', '161154754754510000',
+  '161175744757710000', '161011610016110000', '010001110011100000'
+];
+const heroBackArt = [
+  '000000111100000000', '000001555510000000', '000015544551000000',
+  '000015544445100000', '000015455554101000', '000015444554119100',
+  '000015444454116100', '000014554444116100', '000014755474116100',
+  '000154577545516100', '000155455455432100', '000154554454562100',
+  '000155544454516100', '000155454454416100', '000154554454516100',
+  '000175777755716100', '000011610016116100', '000001110011101000'
+];
+const heroSideArt = [
+  '000000111100000000', '000001555510000000', '000015554510000000',
+  '000015554771000000', '000015547791001000', '000015447310019100',
+  '000015447331016100', '000014447381016100', '000014447881016100',
+  '000154445881016100', '000154557544132100', '000154445754162100',
+  '000154544754116100', '000154544754116100', '000154554754116100',
+  '000177577744116100', '000111001611016100', '000000001111001000'
+];
+
+function walkFrames(idle, leftStep, rightStep) {
+  return [idle, idle.slice(0, -leftStep.length).concat(leftStep), idle.slice(0, -rightStep.length).concat(rightStep)];
+}
+
+const heroSideFrames = walkFrames(heroSideArt, [
+  '001554544775416100', '001554544754116100', '001555445754116100',
+  '001775547744116100', '000161100016116100', '000111000011111000'
+], [
+  '000154544754116100', '000015454475416100', '000015545475416100',
+  '000017757774416100', '000001111001116100', '000001110000001000'
+]);
+const heroFrames = {
+  south: walkFrames(heroArt, [
+    '161157544755410000', '161157544754410000', '161557544754510000',
+    '161777544757710000', '161166100011100000', '010111100000000000'
+  ], [
+    '161154754475410000', '161154754475410000', '161154575447551000',
+    '161175775447771000', '161011100016610000', '010000000011110000'
+  ]),
+  north: walkFrames(heroBackArt, [
+    '000154554445416100', '000154554554416100', '001554554454516100',
+    '001775577755716100', '000166100011116100', '000111100000001000'
+  ], [
+    '000155544454516100', '000155454454516100', '000154554554416100',
+    '000175775577716100', '000011100016616100', '000000000011111000'
+  ]),
+  east: heroSideFrames,
+  west: heroSideFrames.map(frame => frame.map(row =>
+    row.slice(0, tileSize).split('').reverse().join('').padEnd(row.length, '0')))
+};
+const royalKingArt = [
+  '000000000000000000', '000100010001000000', '001710171017100000',
+  '001771777177100000', '000177767771000000', '000166666661000000',
+  '000123333321000000', '001231333132100000', '001231323132100000',
+  '000123322321010000', '000012222210191000', '000145882451191000',
+  '001545777454416100', '001245545454616100', '000145555441610000',
+  '000144111441100000', '000144004410000000', '001111001111000000'
 ];
 const tigerArt = [
   '000000000000000000', '000000000000000000', '000110000110000000',
@@ -590,14 +654,42 @@ const silverArt = [
   '013123323233213100', '013123333333213100', '013112223222113100',
   '001122222222211000', '000112211221100000', '000001100110000000'
 ];
-const heroPalette = ['', '#222437', '#dd9f76', '#456d9b', '#f0be8b', '#a97946', '#f2d47b', '#b4c1b9'];
-const tigerPalette = ['', '#32283a', '#9a5838', '#cf8249', '#f7d79d', '#795047', '#e8a681', '#774957'];
-const frogPalette = ['', '#263523', '#527340', '#86a056', '#eac77d', '#b8bb79'];
-const elephantPalette = ['', '#2b3038', '#5d6674', '#8e98a2', '#b0afb6', '#34323d', '#e8d5a9'];
-const knightPalette = ['', '#272238', '#887d9e', '#c5b7d3'];
-const ferzPalette = ['', '#3e2b2b', '#a05d53', '#d48d65', '#f4cb82'];
-const wazirPalette = ['', '#273136', '#497a83', '#8fb3b4', '#e0ad81'];
-const silverPalette = ['', '#253144', '#697e98', '#c8d6df', '#b77e63'];
+const craneArt = [
+  '000000000000000000', '000000000000000000', '000000000000000000',
+  '000000000014110000', '000000000133151000', '000000000131155100',
+  '000000000131000000', '000000001331000000', '000011111331000000',
+  '001133333331000000', '013332223331000000', '001132223310000000',
+  '000111333100000000', '000001111000000000', '000000101000000000',
+  '000000101000000000', '000001101100000000'
+];
+const kirinArt = [
+  '000000000000000000', '000000000000000000', '000000000001000000',
+  '000000000015100000', '000000001152110000', '000000013233410000',
+  '000000013231331000', '000000132333441000', '000111132331110000',
+  '001233332231000000', '013333332331000000', '012444433321000000',
+  '001133333211000000', '000131111310000000', '000131001310000000',
+  '000141001410000000', '000111001110000000'
+];
+const phoenixArt = [
+  '000000000000000000', '000000000000000000', '000000000000000000',
+  '000000000134100000', '000000001344151000', '010000001341150000',
+  '013000013341100000', '013100134331000000', '013311344331000000',
+  '003332444331000000', '001233443310000000', '012334433310000000',
+  '123333222100000000', '133221111000000000', '111100101000000000',
+  '000001501510000000', '000001101100000000'
+];
+const heroPalette = ['', '#221a37', '#d98d61', '#ffc58f', '#26339a', '#5067ed', '#9c603d', '#f5c65d', '#e5e2de', '#61e4cd'];
+const royalKingPalette = ['', '#251e39', '#eaa071', '#ffca91', '#2653ac', '#3b95f2', '#c67436', '#ffdb56', '#fff2d7', '#62e5cb'];
+const tigerPalette = ['', '#412439', '#ad5136', '#eb8d39', '#ffe0a3', '#844139', '#ffb372', '#8e4651'];
+const frogPalette = ['', '#183c2c', '#26834f', '#65be56', '#ffe293', '#c5d975'];
+const elephantPalette = ['', '#29314e', '#59679b', '#889bd2', '#bac6eb', '#404a71', '#fff0c3'];
+const knightPalette = ['', '#2d244c', '#965bc0', '#e0a7e5'];
+const ferzPalette = ['', '#4d293e', '#b85d53', '#ef9766', '#ffdc8b'];
+const wazirPalette = ['', '#1d364d', '#338797', '#82d5cc', '#ffd08e'];
+const silverPalette = ['', '#292c4c', '#687eb7', '#d5e9ff', '#edb28c'];
+const cranePalette = ['', '#28364d', '#8fafc6', '#f3f6eb', '#de5e64', '#edaa46'];
+const kirinPalette = ['', '#233649', '#268b85', '#5fcb9b', '#e9d188', '#fcad52'];
+const phoenixPalette = ['', '#522939', '#ad483a', '#ea7339', '#ffd25d', '#fff1a0'];
 const frogKind = {
   name: 'Frog', art: frogArt, palette: frogPalette, detail: 'Two-square leaps',
   moves: kingMoves.filter(({x, y}) => !x || !y).map(({x, y}) => ({x: x * 2, y: y * 2})),
@@ -631,11 +723,45 @@ const silverKind = {
   wildMoves: kingMoves.filter(({x, y}) => y > 0 || (x && y)),
   wildLetter: 's', alliedLetter: 'S'
 };
+const craneKind = {
+  name: 'Crane', art: craneArt, palette: cranePalette, detail: 'Frog and Elephant leaps',
+  moves: [...frogKind.moves, ...elephantKind.moves], wildLetter: 'c', alliedLetter: 'C'
+};
+const kirinKind = {
+  name: 'Kirin', art: kirinArt, palette: kirinPalette, detail: 'Ferz steps and Frog leaps',
+  moves: [...ferzKind.moves, ...frogKind.moves], wildLetter: 'i', alliedLetter: 'I'
+};
+const phoenixKind = {
+  name: 'Phoenix', art: phoenixArt, palette: phoenixPalette, detail: 'Wazir steps and Elephant leaps',
+  moves: [...wazirKind.moves, ...elephantKind.moves], wildLetter: 'h', alliedLetter: 'H'
+};
 // Scenarios can use this kind to give the enemy side a royal King.
 const royalKingKind = {
-  name: 'King', art: heroArt, palette: heroPalette, detail: 'Royal · one square',
+  name: 'King', art: royalKingArt, palette: royalKingPalette, detail: 'Royal · one square',
   moves: kingMoves, wildLetter: 'k', royal: true
 };
+
+const grasslandEncounters = {
+  method: 'perSquare',
+  // Weights are hundredths of a percent.
+  spawnTable: [
+    [null, 9700], [frogKind, 80], [elephantKind, 60], [ferzKind, 45], [wazirKind, 40],
+    [tigerKind, 25], [silverKind, 20], [knightKind, 15], [craneKind, 8], [kirinKind, 4], [phoenixKind, 3]
+  ],
+  maxPopulation: 4,
+  regenerationMs: 120_000
+};
+const fixedEncounters = {method: 'fixed'};
+const boardEncounterOverrides = new Map([
+  ['0,8', {fixed: [[frogKind, 7, 10]], afterCapture: grasslandEncounters, reserved: [summonerStart]}],
+  ['10,8', {fixed: [[tigerKind, 14, 9]], afterCapture: grasslandEncounters}],
+  ['20,8', {
+    fixed: [[elephantKind, 24, 11]], afterCapture: grasslandEncounters,
+    reserved: [{x: stoneRoom.x - 1, y: stoneRoom.entranceY}]
+  }],
+  ['20,0', {fixed: [[silverKind, 24, 5]], afterCapture: grasslandEncounters}],
+  ['30,8', {fixed: [[knightKind, 35, 12], [ferzKind, 34, 10], [wazirKind, 36, 13]]}]
+]);
 
 function noise(x, y) {
   return (Math.imul(x * 31 + 183, y * 43 + 191) ^ Math.imul(x + y + 351, 1597334677)) >>> 0;
@@ -695,25 +821,25 @@ function sprite(ctx, art, palette, x, y) {
 
 function paintFieldEdge(ctx, terrain, variation) {
   if (terrain === 'gate') {
-    fill(ctx, '#292834', 0, 0, 16, 4);
-    fill(ctx, '#79644d', 2, 2, 12, 1);
-    for (const x of [2, 5, 8, 11, 14]) fill(ctx, '#94816b', x, 0, 1, 5);
-    fill(ctx, '#c39558', 6, 2, 4, 3);
+    fill(ctx, colors.wall[0], 0, 0, 16, 4);
+    fill(ctx, '#a66046', 2, 2, 12, 1);
+    for (const x of [2, 5, 8, 11, 14]) fill(ctx, '#c98b58', x, 0, 1, 5);
+    fill(ctx, '#efba68', 6, 2, 4, 3);
     fill(ctx, '#523d39', 8, 3, 1, 1);
     return;
   }
   if (terrain === 'wall') {
-    fill(ctx, '#292834', 0, 0, 16, 5);
+    fill(ctx, colors.wall[0], 0, 0, 16, 5);
     const offset = variation % 2 ? 2 : 0;
-    fill(ctx, '#666172', offset, 0, 7, 4);
-    fill(ctx, '#5c5868', offset + 8, 0, 7, 4);
-    fill(ctx, '#85808a', offset, 3, 7, 1);
+    fill(ctx, colors.wall[2], offset, 0, 7, 4);
+    fill(ctx, colors.wall[1], offset + 8, 0, 7, 4);
+    fill(ctx, colors.wall[3], offset, 3, 7, 1);
     return;
   }
   if (terrain === 'water') {
-    fill(ctx, '#41695f', 0, 0, 16, 3);
-    fill(ctx, '#62877a', 0, 3, 16, 1);
-    fill(ctx, '#8ba291', variation % 8, 4, 6, 1);
+    fill(ctx, colors.water[0], 0, 0, 16, 3);
+    fill(ctx, colors.water[2], 0, 3, 16, 1);
+    fill(ctx, colors.water[3], variation % 8, 4, 6, 1);
     return;
   }
   if (terrain === 'tree') {
@@ -733,12 +859,12 @@ function paintFieldEdge(ctx, terrain, variation) {
     }
     return;
   }
-  fill(ctx, '#47493d', 0, 0, 16, 2);
+  fill(ctx, colors.rock[0], 0, 0, 16, 2);
   for (const x of [0, 8]) {
     const depth = 4 + (variation + x) % 3;
-    fill(ctx, '#56574b', x, 1, 8, depth - 2);
-    fill(ctx, '#77766a', x + 1, 0, 6, depth - 1);
-    fill(ctx, '#aba18b', x + 2, depth - 2, 4, 1);
+    fill(ctx, colors.rock[1], x, 1, 8, depth - 2);
+    fill(ctx, colors.rock[2], x + 1, 0, 6, depth - 1);
+    fill(ctx, colors.rock[3], x + 2, depth - 2, 4, 1);
   }
 }
 
@@ -751,65 +877,65 @@ function tileTexture(type, variation) {
     return buffer;
   }
   if (type === 'gate') {
-    fill(ctx, '#25242e', 0, 0, 16, 16);
-    fill(ctx, '#676374', 1, 0, 2, 16);
-    fill(ctx, '#676374', 13, 0, 2, 16);
-    for (const x of [4, 7, 10]) fill(ctx, '#94816b', x, 1, 2, 14);
-    for (const y of [3, 11]) fill(ctx, '#79644d', 3, y, 10, 2);
-    fill(ctx, '#c39558', 6, 6, 5, 5);
+    fill(ctx, colors.wall[0], 0, 0, 16, 16);
+    fill(ctx, colors.wall[2], 1, 0, 2, 16);
+    fill(ctx, colors.wall[2], 13, 0, 2, 16);
+    for (const x of [4, 7, 10]) fill(ctx, '#c98b58', x, 1, 2, 14);
+    for (const y of [3, 11]) fill(ctx, '#a66046', 3, y, 10, 2);
+    fill(ctx, '#efba68', 6, 6, 5, 5);
     fill(ctx, '#523d39', 8, 8, 1, 2);
     return buffer;
   }
   if (type === 'wall') {
-    fill(ctx, '#292834', 0, 0, 16, 16);
-    const stone = ['#555464', '#5e5c6d', '#505363'][variation % 3];
+    fill(ctx, colors.wall[0], 0, 0, 16, 16);
+    const stone = ['#694f80', '#725886', '#62507f'][variation % 3];
     fill(ctx, stone, 0, 1, 10, 6);
     fill(ctx, stone, 11, 1, 5, 6);
     fill(ctx, stone, 0, 9, 5, 6);
     fill(ctx, stone, 6, 9, 10, 6);
-    fill(ctx, '#73707b', 0, 1, 9, 1);
-    fill(ctx, '#73707b', 6, 9, 9, 1);
+    fill(ctx, colors.wall[3], 0, 1, 9, 1);
+    fill(ctx, colors.wall[3], 6, 9, 9, 1);
     return buffer;
   }
   if (type === 'floor') {
-    fill(ctx, ['#767066', '#7c756a', '#787467'][variation % 3], 0, 0, 16, 16);
-    fill(ctx, '#898378', 1, 1, 14, 1);
-    fill(ctx, '#635f58', 0, 15, 16, 1);
-    fill(ctx, '#635f58', 15, 0, 1, 16);
-    fill(ctx, '#6e685e', 3 + variation % 8, 6 + variation % 5, 2, 1);
+    fill(ctx, ['#8984ac', '#8e87af', '#8b83a9'][variation % 3], 0, 0, 16, 16);
+    fill(ctx, '#aba1c3', 1, 1, 14, 1);
+    fill(ctx, '#6c648c', 0, 15, 16, 1);
+    fill(ctx, '#6c648c', 15, 0, 1, 16);
+    fill(ctx, '#78709d', 3 + variation % 8, 6 + variation % 5, 2, 1);
     return buffer;
   }
   const base = type === 'path' ? colors.path[variation % 3] : colors.grass[variation % 4];
-  fill(ctx, type === 'water' ? colors.water : base, 0, 0, 16, 16);
-  for (let index = 0; index < 22; index++) {
+  fill(ctx, type === 'water' ? colors.water[1] : base, 0, 0, 16, 16);
+  const flecks = type === 'water' ? 8 : 12;
+  for (let index = 0; index < flecks; index++) {
     const value = noise(index + variation * 19, 15 + index);
     const x = value % 16;
     const y = (value >>> 9) % 16;
     if (type === 'water') {
-      if (index < 8) fill(ctx, index % 2 ? '#588379' : '#3b5f54', x, y, 2, 1);
+      fill(ctx, index % 2 ? colors.water[2] : colors.water[0], x, y, 2, 1);
     } else if (type === 'path') {
-      fill(ctx, index % 2 ? '#c3ad76' : '#a38d57', x, y, 1 + index % 2, 1);
+      fill(ctx, index % 2 ? '#ffe09a' : '#d69f58', x, y, 1 + index % 2, 1);
     } else {
-      fill(ctx, index % 2 ? '#8ca554' : '#719044', x, y, 1 + index % 2, 1);
+      fill(ctx, index % 2 ? '#b5d770' : '#8eb749', x, y, 1 + index % 2, 1);
     }
   }
   if (type === 'brush' || type === 'grass' || type === 'flower') {
-    const count = type === 'brush' ? 5 : 2;
+    const count = type === 'brush' ? 4 : 1;
     for (let index = 0; index < count; index++) {
       const x = 2 + (index * 3 + variation) % 11;
       const y = 5 + (index * 5 + variation * 3) % 10;
-      const height = type === 'brush' ? 4 + index % 3 : 3;
-      fill(ctx, colors.deep, x, y - height + 1, 1, height);
-      fill(ctx, colors.dark, x - 1, y - height, 1, 2);
-      fill(ctx, '#557b36', x + 1, y - 3, 1, 3);
-      fill(ctx, colors.light, x + 2, y - 4, 1, 2);
+      fill(ctx, '#669941', x, y - 1, 3, 1);
+      fill(ctx, '#558940', x + 1, y, 2, 1);
+      fill(ctx, '#78ad41', x + 2, y - 3, 1, 2);
+      fill(ctx, '#bfda70', x + 3, y - 4, 1, 2);
     }
   }
   if (type === 'flower') {
     [[4,5],[8,10],[12,6]].forEach(([x,y], i) => {
-      fill(ctx, '#588047', x, y + 1, 1, 3);
-      fill(ctx, i === 1 ? '#e5c37c' : '#f0e0ab', x - 1, y, 3, 1);
-      fill(ctx, '#e9cd78', x, y - 1, 1, 2);
+      fill(ctx, '#529744', x, y + 1, 1, 3);
+      fill(ctx, i === 1 ? '#f48674' : '#fff1b0', x - 1, y, 3, 1);
+      fill(ctx, '#fbd274', x, y - 1, 1, 2);
     });
   }
   return buffer;
@@ -825,20 +951,20 @@ function groundTile(type, x, y) {
 }
 
 function rock(x, y, moss) {
-  fill(context, '#546737', x + 1, y + 12, 15, 3);
-  fill(context, '#525748', x + 3, y + 7, 10, 6);
-  fill(context, '#6f7460', x + 4, y + 5, 7, 7);
-  fill(context, '#99957a', x + 5, y + 4, 5, 5);
-  fill(context, '#b3ac8b', x + 6, y + 4, 4, 2);
-  fill(context, '#75745c', x + 10, y + 6, 2, 6);
-  fill(context, '#484d3d', x + 5, y + 10, 2, 2);
-  fill(context, moss ? '#8f995a' : '#c0b18b', x + 5, y + 7, 3, 1);
+  fill(context, '#32634745', x + 1, y + 12, 15, 3);
+  fill(context, colors.rock[0], x + 3, y + 7, 10, 6);
+  fill(context, colors.rock[1], x + 4, y + 5, 7, 7);
+  fill(context, colors.rock[2], x + 5, y + 4, 5, 5);
+  fill(context, colors.rock[3], x + 6, y + 4, 4, 2);
+  fill(context, colors.rock[1], x + 10, y + 6, 2, 6);
+  fill(context, colors.rock[0], x + 5, y + 10, 2, 2);
+  fill(context, moss ? '#98bc57' : '#c599ac', x + 5, y + 7, 3, 1);
 }
 
 function tree(x, y, variation) {
-  fill(context, '#547140', x - 2, y + 11, 21, 4);
-  fill(context, '#523f33', x + 6, y + 3, 5, 10);
-  fill(context, '#846247', x + 7, y + 4, 2, 8);
+  fill(context, '#32634745', x - 2, y + 11, 21, 4);
+  fill(context, '#53343b', x + 6, y + 3, 5, 10);
+  fill(context, '#bb8051', x + 7, y + 4, 2, 8);
   const leafRows = [6, 11, 15, 18, 20, 22, 22, 20, 19, 17, 14, 10];
   leafRows.forEach((width, row) => {
     const left = x + Math.floor((16 - width) / 2);
@@ -846,12 +972,15 @@ function tree(x, y, variation) {
     if (row > 0 && row < 11) fill(context, colors.oak[1], left + 1, y + row - 5, width - 3, 1);
     if (row > 0 && row < 8) fill(context, colors.oak[2], left + 2, y + row - 5, width - 5, 1);
   });
-  for (let index = 0; index < 14; index++) {
+  const crownX = x + 3 + variation % 3;
+  fill(context, colors.oak[3], crownX, y - 3, 5, 2);
+  fill(context, colors.oak[3], crownX - 2, y - 1, 3, 1);
+  for (let index = 0; index < 7; index++) {
     const sample = noise(index, variation + 13);
     const dx = sample % 13;
     const dy = (sample >>> 6) % 7;
     if (dy < 2 && (dx < 3 || dx > 10)) continue;
-    fill(context, colors.oak[index % 3 + 1], x + dx, y + dy - 3, 2 + index % 2, 1);
+    fill(context, colors.oak[index % 2 + 1], x + dx, y + dy - 3, 2 + index % 2, 1);
   }
 }
 
@@ -871,7 +1000,9 @@ function onBoard(position, board) {
     && position.y >= board.y && position.y < board.y + viewHeight;
 }
 
-let hero, wildUnits, enemies, party, selectedAlly, mode, turn, timer, frameId;
+let hero, encounterBoards, enemies, party, selectedAlly, mode, turn, timer, frameId;
+let encounterElapsed = 0;
+let encounterClockStarted = null;
 let gameNumber = 0;
 let illegalMoveUntil = 0;
 let illegalMoveShake;
@@ -903,12 +1034,147 @@ function actorAt(x, y) {
   return {x, y, from: {x, y}, started: -motionMs};
 }
 
+function summonerArtAt(time) {
+  const walking = time < hero.started + motionMs;
+  return heroFrames[hero.facing ?? 'south'][walking ? hero.stride : 0];
+}
+
 function occupies(position, square) {
   return position && position.x === square.x && position.y === square.y;
 }
 
-function enemiesOnBoard(board) {
-  return wildUnits.filter(unit => onBoard(unit.position, board));
+function boardKey({x, y}) {
+  return x + ',' + y;
+}
+
+function fixedPopulation(spawns) {
+  return spawns.map(([kind, x, y]) => ({kind, position: actorAt(x, y)}));
+}
+
+function createEncounterBoards() {
+  const boards = new Map();
+  for (let y = 0; y < mapHeight; y += viewHeight) {
+    for (let x = 0; x < mapWidth; x += viewWidth) {
+      const origin = {x, y};
+      const key = boardKey(origin);
+      const {fixed, encounters = grasslandEncounters, afterCapture, reserved = []} =
+        boardEncounterOverrides.get(key) ?? {};
+      boards.set(key, {
+        origin, fixed, reserved, afterCapture,
+        config: fixed ? fixedEncounters : encounters,
+        population: fixed ? fixedPopulation(fixed) : null,
+        leftAt: null
+      });
+    }
+  }
+  return boards;
+}
+
+function encounterBoardAt(square) {
+  return encounterBoards.get(boardKey(boardOrigin(square)));
+}
+
+function activeEncounterTime() {
+  return encounterElapsed + (encounterClockStarted === null ? 0 : performance.now() - encounterClockStarted);
+}
+
+function shuffled(items) {
+  const result = [...items];
+  for (let i = result.length - 1; i > 0; i--) {
+    const j = Math.floor(Math.random() * (i + 1));
+    [result[i], result[j]] = [result[j], result[i]];
+  }
+  return result;
+}
+
+function isBoardExit(square, origin) {
+  return fieldSides.some(({dx, dy}) => {
+    const next = {x: square.x + dx, y: square.y + dy};
+    return !onBoard(next, origin) && passable(next.x, next.y);
+  });
+}
+
+function spawnSquares(board, entry) {
+  const {x, y} = board.origin;
+  const squares = [];
+  for (let row = y; row < y + viewHeight; row++) {
+    for (let col = x; col < x + viewWidth; col++) {
+      const square = {x: col, y: row};
+      if (distance(square, entry) <= 2 || !passable(col, row) || allyAt(square)) continue;
+      if (isBoardExit(square, board.origin) || board.reserved.some(position => occupies(position, square))) continue;
+      squares.push(square);
+    }
+  }
+  return shuffled(squares);
+}
+
+function rollCreature(spawnTable) {
+  let roll = Math.random() * 10000;
+  for (const [kind, weight] of spawnTable) {
+    if (roll < weight) return kind;
+    roll -= weight;
+  }
+  return null;
+}
+
+function rollSquarePopulation(config, squares, entry) {
+  const population = [];
+  for (const square of squares) {
+    const kind = rollCreature(config.spawnTable);
+    if (!kind || population.length >= config.maxPopulation) continue;
+    if (!threatens({kind, position: square}, entry, true)) {
+      population.push({kind, position: actorAt(square.x, square.y)});
+    }
+  }
+  return population;
+}
+
+const encounterGenerators = {perSquare: rollSquarePopulation};
+
+function repositionPopulation(population, squares, entry) {
+  const assignments = new Map();
+  // Retry occupied squares by moving their occupant to another legal square.
+  // Each search visits a square at most once. Unmatched creatures stay in reserve.
+  function assign(unit, visited) {
+    for (const square of squares) {
+      if (visited.has(square) || threatens({kind: unit.kind, position: square}, entry, true)) continue;
+      visited.add(square);
+      const other = assignments.get(square);
+      if (!other || assign(other, visited)) {
+        assignments.set(square, unit);
+        return true;
+      }
+    }
+    return false;
+  }
+  for (const unit of shuffled(population)) {
+    unit.position = null;
+    assign(unit, new Set());
+  }
+  for (const [square, unit] of assignments) unit.position = actorAt(square.x, square.y);
+}
+
+function enterEncounterBoard(board, entry, now) {
+  if (board.config.method === 'fixed') {
+    board.leftAt = null;
+    return [...board.population];
+  }
+  const squares = spawnSquares(board, entry);
+  if (board.population === null || (board.leftAt !== null && now - board.leftAt >= board.config.regenerationMs)) {
+    board.population = encounterGenerators[board.config.method](board.config, squares, entry);
+  } else {
+    repositionPopulation(board.population, squares, entry);
+  }
+  board.leftAt = null;
+  return board.population.filter(unit => unit.position);
+}
+
+function removeEncounterCreatures(board, creatures) {
+  board.population = board.population.filter(unit => !creatures.includes(unit));
+  if (!board.population.length && board.afterCapture) {
+    board.config = board.afterCapture;
+    board.afterCapture = null;
+  }
 }
 
 function enemyAt(square) {
@@ -1004,29 +1270,17 @@ function resetTurn() {
   previewPinned = false;
 }
 
-function dungeonEnemies() {
-  return [
-    {kind: knightKind, position: actorAt(35, 12)},
-    {kind: ferzKind, position: actorAt(34, 10)},
-    {kind: wazirKind, position: actorAt(36, 13)}
-  ];
-}
-
 function restart() {
   resetTurn();
   stoneRoomSealed = false;
   enteredStoneRoom = false;
   trophyChest = 'hidden';
-  hero = actorAt(5, 11);
-  wildUnits = [
-    {kind: frogKind, position: actorAt(7, 10)},
-    {kind: tigerKind, position: actorAt(14, 9)},
-    {kind: elephantKind, position: actorAt(24, 11)},
-    {kind: silverKind, position: actorAt(24, 5)},
-    ...dungeonEnemies()
-  ];
-  enemies = enemiesOnBoard(boardOrigin(hero));
+  hero = actorAt(summonerStart.x, summonerStart.y);
   party = [];
+  encounterElapsed = 0;
+  encounterClockStarted = document.hidden ? null : performance.now();
+  encounterBoards = createEncounterBoards();
+  enemies = enterEncounterBoard(encounterBoardAt(hero), hero, 0);
   partyMembers.replaceChildren();
   narrate('Quest', `Capture ${dungeonPartySize - 1} monsters, then enter the dungeon in the east.`);
   updateStatus();
@@ -1040,8 +1294,9 @@ function restartDungeon() {
   stoneRoomSealed = true;
   enteredStoneRoom = true;
   hero = actorAt(stoneRoom.x + 1, stoneRoom.entranceY);
-  enemies = dungeonEnemies();
-  wildUnits = [...wildUnits.filter(unit => !onBoard(unit.position, stoneRoom)), ...enemies];
+  const dungeon = encounterBoardAt(hero);
+  dungeon.population = fixedPopulation(dungeon.fixed);
+  enemies = [...dungeon.population];
   party = party.filter(ally => {
     if (ally.recruitedInDungeon) {
       ally.button.remove();
@@ -1110,11 +1365,14 @@ function summonerMove(target) {
     return {landing: target, crossing, unsafe: !summonerSafeAt(target, enemies, target)};
   }
   if (target.x !== hero.x && target.y !== hero.y) return null;
-  const nextEnemies = enemiesOnBoard(boardOrigin(target));
+  const nextBoard = encounterBoardAt(target);
+  // Random encounters are placed only when the move commits. Their placement
+  // keeps the landing square empty and outside enemy attack range.
+  const nextEnemies = nextBoard.config.method === 'fixed' ? nextBoard.population : [];
   const sealsRoom = onBoard(target, stoneRoom) && nextEnemies.length > 0;
   const landing = sealsRoom ? {x: target.x + 1, y: target.y} : target;
   if (!passable(landing.x, landing.y) || nextEnemies.some(unit => occupies(unit.position, landing))) return null;
-  return {landing, crossing, nextEnemies, sealsRoom, unsafe: !summonerSafeAt(landing, nextEnemies)};
+  return {landing, crossing, nextBoard, sealsRoom, unsafe: !summonerSafeAt(landing, nextEnemies)};
 }
 
 function hasSummonerReply() {
@@ -1162,7 +1420,7 @@ function clearEncounter() {
 }
 
 function recruitEnemy(ally) {
-  wildUnits = wildUnits.filter(unit => unit !== ally);
+  removeEncounterCreatures(encounterBoardAt(ally.position), [ally]);
   enemies = enemies.filter(unit => unit !== ally);
   if (previewedEnemy === ally) {
     previewedEnemy = null;
@@ -1258,11 +1516,11 @@ function drawCheckMark(actor, board, time) {
 
 function drawTrophyChest() {
   const x = (chestSquare.x - stoneRoom.x) * tileSize;
-  fill(context, '#36303a', x, 0, 32, 16);
-  fill(context, '#25222c', x + 1, 1, 30, 14);
-  fill(context, '#3e2c26', x + 3, 2, 26, 13);
+  fill(context, colors.wall[0], x, 0, 32, 16);
+  fill(context, '#251d34', x + 1, 1, 30, 14);
+  fill(context, '#522e32', x + 3, 2, 26, 13);
   if (trophyChest === 'open') {
-    fill(context, '#ac7450', x + 4, 2, 24, 5);
+    fill(context, '#bd7649', x + 4, 2, 24, 5);
     fill(context, '#5a392c', x + 5, 3, 22, 5);
     fill(context, '#f4c85d', x + 11, 3, 10, 4);
     fill(context, '#5a392c', x + 12, 4, 8, 2);
@@ -1270,9 +1528,9 @@ function drawTrophyChest() {
     fill(context, '#e9ad46', x + 15, 8, 2, 2);
     fill(context, '#f4c85d', x + 13, 10, 6, 1);
   } else {
-    fill(context, '#b47a4e', x + 4, 3, 24, 6);
-    fill(context, '#daa16b', x + 6, 3, 20, 1);
-    fill(context, '#9b653d', x + 5, 6, 22, 2);
+    fill(context, '#c27b48', x + 4, 3, 24, 6);
+    fill(context, '#f1ad68', x + 6, 3, 20, 1);
+    fill(context, '#9e573a', x + 5, 6, 22, 2);
   }
   fill(context, '#8c5038', x + 4, 11, 24, 3);
   fill(context, '#c38e57', x + 4, 11, 24, 1);
@@ -1309,15 +1567,16 @@ function draw(time) {
         fill(context, '#1f372128', sx, sy, 1, 16);
       }
       if (threats.some(move => move.x === x && move.y === y)) {
-        fill(context, '#a42f3f80', sx + 1, sy + 1, 14, 14);
-        fill(context, '#f2937d', sx + 1, sy + 1, 14, 1);
-        fill(context, '#f2937d', sx + 1, sy + 14, 14, 1);
-        fill(context, '#f2937d', sx + 1, sy + 2, 1, 12);
-        fill(context, '#f2937d', sx + 14, sy + 2, 1, 12);
+        fill(context, '#99245470', sx + 1, sy + 1, 14, 14);
+        fill(context, '#822951', sx + 1, sy + 1, 14, 1);
+        fill(context, '#822951', sx + 1, sy + 14, 14, 1);
+        fill(context, '#822951', sx + 1, sy + 2, 1, 12);
+        fill(context, '#822951', sx + 14, sy + 2, 1, 12);
       }
       if (moves.some(move => move.x === x && move.y === y)) {
-        fill(context, '#fbdf7b32', sx + 2, sy + 2, 12, 12);
-        fill(context, '#fff0a4', sx + 7, sy + 7, 3, 3);
+        fill(context, '#fff1a841', sx + 2, sy + 2, 12, 12);
+        fill(context, '#59402f', sx + 6, sy + 6, 5, 5);
+        fill(context, '#ffe38a', sx + 7, sy + 7, 3, 3);
       }
     }
   }
@@ -1340,9 +1599,17 @@ function draw(time) {
     renderedActors.filter(entry => Math.floor(entry.position.y / tileSize) === y).forEach(({actor, position}) => {
       const sx = position.x - board.x * tileSize;
       const sy = position.y - board.y * tileSize;
-      fill(context, '#23392b99', sx + 2, sy + 12, 13, 3);
-      fill(context, actor.friendly ? '#83bfe6' : '#e58a70', sx + 4, sy + 14, 9, 1);
-      sprite(context, actor.kind.art, actor.kind.palette, sx, Math.max(0, sy - 4));
+      const isSummoner = actor.position === hero;
+      if (isSummoner && (hero.facing === 'east' || hero.facing === 'west')) {
+        fill(context, '#233343a0', sx + 5, sy + 13, 6, 2);
+        fill(context, '#72d6ff', sx + 6, sy + 14, 4, 1);
+      } else {
+        fill(context, '#233343a0', sx + 2, sy + 12, 13, 3);
+        fill(context, actor.friendly ? '#72d6ff' : '#ff967b', sx + 4, sy + 14, 9, 1);
+      }
+      const art = isSummoner ? summonerArtAt(time) : actor.kind.art;
+      const palette = isSummoner ? heroPalette : actor.kind.palette;
+      sprite(context, art, palette, sx, Math.max(0, sy - 4));
       if (actor.position === selectedAlly?.position) markSquare(sx, sy, '#a2dafa');
       if (!actor.friendly && moves.some(move => occupies(actor.position, move))) markSquare(sx, sy, '#ffe399');
     });
@@ -1482,9 +1749,9 @@ function buildTigerEndgame(board) {
 }
 
 function chooseTigerDefense(board, tiger, moves, preferred) {
-  const boardKey = board.x + ',' + board.y;
-  if (!tigerEndgames.has(boardKey)) tigerEndgames.set(boardKey, buildTigerEndgame(board));
-  const value = tigerEndgames.get(boardKey);
+  const key = boardKey(board);
+  if (!tigerEndgames.has(key)) tigerEndgames.set(key, buildTigerEndgame(board));
+  const value = tigerEndgames.get(key);
   const kingClosingFromWest = hero.x < tiger.x && distance(hero, tiger) <= 3;
   const nearEastEdge = tiger.x >= board.x + viewWidth - 3;
   let best = preferred;
@@ -1591,7 +1858,7 @@ function finishPlayerAction(position) {
         mode = 'drawn';
         narrate('Summoner', 'Stalemate. The enemy King has no legal move.');
       } else {
-        wildUnits = wildUnits.filter(unit => !enemies.includes(unit));
+        removeEncounterCreatures(encounterBoardAt(hero), enemies);
         enemies = [];
         previewedEnemy = null;
         const opened = clearEncounter();
@@ -1626,7 +1893,12 @@ function moveHero(dx, dy) {
     rejectMove('That move would leave the Summoner in check.');
     return;
   }
+  const facing = dx ? (dx < 0 ? 'west' : 'east') : (dy < 0 ? 'north' : 'south');
+  const stride = hero.stride === 1 ? 2 : 1;
   if (move.crossing) {
+    const now = activeEncounterTime();
+    const nextEnemies = enterEncounterBoard(move.nextBoard, move.landing, now);
+    encounterBoardAt(hero).leftAt = now;
     hero = actorAt(move.landing.x, move.landing.y);
     if (onBoard(hero, stoneRoom)) enteredStoneRoom = true;
     if (move.sealsRoom) stoneRoomSealed = true;
@@ -1638,15 +1910,17 @@ function moveHero(dx, dy) {
     mode = 'explore';
     previewedEnemy = null;
     previewPinned = false;
-    enemies = move.nextEnemies;
     for (const ally of party) {
       ally.position = null;
       ally.exhausted = false;
     }
+    enemies = nextEnemies;
   } else {
     place(hero, move.landing);
     if (selectedAlly) narrate('Summoner', 'King selected.');
   }
+  hero.facing = facing;
+  hero.stride = stride;
   selectedAlly = null;
   finishPlayerAction(hero);
   return true;
@@ -1706,7 +1980,13 @@ dpad.addEventListener('click', event => {
 dpad.addEventListener('contextmenu', event => event.preventDefault());
 window.addEventListener('blur', stopDpadHold);
 document.addEventListener('visibilitychange', () => {
-  if (document.hidden) stopDpadHold();
+  if (document.hidden) {
+    encounterElapsed = activeEncounterTime();
+    encounterClockStarted = null;
+    stopDpadHold();
+  } else if (encounterClockStarted === null) {
+    encounterClockStarted = performance.now();
+  }
 });
 document.querySelector('#restart').addEventListener('click', restart);
 restartDungeonButton.addEventListener('click', restartDungeon);
