@@ -150,7 +150,7 @@ button:focus-visible, canvas:focus-visible, input:focus-visible { outline: 2px s
 }
 .party-action canvas { width: 100%; height: auto; image-rendering: pixelated; pointer-events: none; }
 .party-name { min-width: 0; overflow-wrap: anywhere; }
-.party-action[data-exhausted="true"] .party-name { color: #a2aaa5; }
+.party-action:is([data-exhausted="true"], [data-deployed="true"]) .party-name { color: #a2aaa5; }
 .party-action[data-exhausted="true"] canvas { opacity: .62; }
 .party-action[data-inspected="true"] { border-color: var(--gold); }
 .party-action[aria-pressed="true"] { background: #274957; box-shadow: inset 0 -2px var(--blue); }
@@ -194,7 +194,8 @@ button:focus-visible, canvas:focus-visible, input:focus-visible { outline: 2px s
 .interaction {
   --roster-row: clamp(17px, 6.6cqh, 34px);
   --roster-gap: clamp(1px, .5cqh, 3px);
-  grid-template-rows: minmax(0, 1fr) clamp(66px, 25cqh, 162px) auto;
+  --ally-status-height: 2.12em;
+  grid-template-rows: minmax(0, 1fr) calc(clamp(66px, 25cqh, 162px) + var(--ally-status-height)) auto;
 }
 .field-panel {
   min-height: 0;
@@ -244,7 +245,7 @@ button:focus-visible, canvas:focus-visible, input:focus-visible { outline: 2px s
 .quest p { margin: .4em 0 0; }
 .inspector {
   display: grid;
-  grid-template-rows: 1.2em minmax(0, 1fr) 2.2em auto;
+  grid-template-rows: 1.2em minmax(0, 1fr) 2.2em var(--ally-status-height);
   min-height: 0;
   padding: .35em 0;
   border-block: 1px solid var(--line);
@@ -952,6 +953,35 @@ function sprite(ctx, art, palette, x, y) {
   });
 }
 
+const boardSprites = new WeakMap();
+
+function drawBoardSprite(art, palette, outline, x, y) {
+  let variants = boardSprites.get(art);
+  if (!variants) {
+    variants = new Map();
+    boardSprites.set(art, variants);
+  }
+  let image = variants.get(outline);
+  if (!image) {
+    image = document.createElement('canvas');
+    image.width = Math.max(...art.map(row => row.length)) + 2;
+    image.height = art.length + 2;
+    const ctx = image.getContext('2d');
+    ctx.fillStyle = outline;
+    // Add one pixel in each cardinal direction before painting the sprite itself.
+    for (const [dy, row] of art.entries()) {
+      for (let dx = 0; dx < row.length; dx++) {
+        if (!palette[Number(row[dx])]) continue;
+        ctx.fillRect(dx, dy + 1, 3, 1);
+        ctx.fillRect(dx + 1, dy, 1, 3);
+      }
+    }
+    sprite(ctx, art, palette, 1, 1);
+    variants.set(outline, image);
+  }
+  context.drawImage(image, x - 1, y - 1);
+}
+
 function paintFieldEdge(ctx, terrain, variation) {
   if (terrain === 'gate') {
     fill(ctx, colors.wall[0], 0, 0, 16, 4);
@@ -1420,6 +1450,7 @@ function playerCanAct() {
 }
 
 function narrate(source, line) {
+  if (mode === 'battle') return;
   speaker.textContent = source;
   message.textContent = line;
   fieldPrompt.hidden = false;
@@ -1440,6 +1471,7 @@ function updateStatus() {
   inspectSummoner.dataset.inspected = String(inspectedUnit === summonerInspection);
   for (const ally of party) {
     ally.button.dataset.exhausted = String(Boolean(ally.exhausted));
+    ally.button.dataset.deployed = String(Boolean(ally.position));
     ally.button.dataset.inspected = String(ally === inspectedUnit);
     ally.button.setAttribute('aria-pressed', String(ally === selectedAlly));
     ally.button.setAttribute('aria-label', ally.kind.name + ', ' + allyStatus(ally));
@@ -1815,16 +1847,20 @@ function draw(time) {
       const sx = position.x - origin.x * tileSize;
       const sy = position.y - origin.y * tileSize;
       const isSummoner = actor.position === hero;
+      const teamColor = actor.friendly ? '#72d6ff' : '#f27369';
       if (isSummoner && (hero.facing === 'east' || hero.facing === 'west')) {
         fill(context, '#233343a0', sx + 5, sy + 13, 6, 2);
-        fill(context, '#72d6ff', sx + 6, sy + 14, 4, 1);
+        fill(context, teamColor, sx + 6, sy + 14, 4, 1);
       } else {
         fill(context, '#233343a0', sx + 2, sy + 12, 13, 3);
-        fill(context, actor.friendly ? '#72d6ff' : '#ff967b', sx + 4, sy + 14, 9, 1);
+        fill(context, teamColor, sx + 4, sy + 14, 9, 1);
       }
-      const art = isSummoner ? summonerArtAt(time) : actor.kind.art;
-      const palette = isSummoner ? heroPalette : actor.kind.palette;
-      sprite(context, art, palette, sx, Math.max(0, sy - 4));
+      const spriteY = Math.max(0, sy - 4);
+      if (isSummoner) {
+        sprite(context, summonerArtAt(time), heroPalette, sx, spriteY);
+      } else {
+        drawBoardSprite(actor.kind.art, actor.kind.palette, teamColor, sx, spriteY);
+      }
       if (actor.position === selectedAlly?.position) markSquare(sx, sy, '#a2dafa');
       if (!actor.friendly && moves.some(move => occupies(actor.position, move))) markSquare(sx, sy, '#ffe399');
     });
@@ -2033,14 +2069,10 @@ async function moveEnemy() {
     captured.exhausted = true;
     if (selectedAlly === captured) selectedAlly = null;
   }
-  const checked = summonerInCheck();
   if (!hasSummonerReply()) {
+    const checked = summonerInCheck();
     mode = checked ? 'lost' : 'drawn';
     narrate('Summoner', checked ? 'Checkmate. The Summoner has no legal escape.' : 'Stalemate. You have no legal move.');
-  } else if (checked) {
-    narrate('Summoner', 'Check! Move to safety or capture the attacker.');
-  } else if (captured) {
-    narrate(choice.unit.kind.name, captured.kind.name + ' was captured and is recovering until this encounter ends.');
   }
   updateStatus();
   animate();
@@ -2050,16 +2082,10 @@ function finishPlayerAction(position) {
   const captured = enemyAt(position);
   if (captured) recruitEnemy(captured);
   if (enemies.length > 0) {
-    const nearby = enemies.find(unit => distance(position, unit.position) <= encounterDistance);
+    const nearby = enemies.some(unit => distance(position, unit.position) <= encounterDistance);
     if (mode === 'explore' && (nearby || onBoard(position, stoneRoom))) {
       mode = 'battle';
-      if (!captured) {
-        if (onBoard(position, stoneRoom)) {
-          narrate('Stone Room', 'The gate locked behind you. Defeat all the enemies to open it.');
-        } else {
-          narrate(nearby.kind.name, 'Move onto its square to recruit it. You can select a party member to deploy or move it.');
-        }
-      }
+      clearNarration();
     }
     if (mode === 'battle') {
       const king = enemyKing();
@@ -2120,12 +2146,13 @@ function moveHero(dx, dy) {
     hero = actorAt(move.landing.x, move.landing.y);
     if (onBoard(hero, stoneRoom)) enteredStoneRoom = true;
     if (move.sealsRoom) stoneRoomSealed = true;
-    if (mode === 'battle') {
+    const leftBattle = mode === 'battle';
+    mode = 'explore';
+    if (leftBattle) {
       narrate('Wild Plains', 'You left the encounter. Your allies returned to reserve.');
     } else if (party.some(ally => ally.position)) {
       narrate('Party', 'Your allies returned to reserve as you crossed to the next board.');
     }
-    mode = 'explore';
     enemyTracking = null;
     boardPointer = null;
     for (const ally of party) {
