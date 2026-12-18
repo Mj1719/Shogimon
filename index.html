@@ -47,8 +47,8 @@ button:focus-visible, canvas:focus-visible, input:focus-visible { outline: 2px s
   width: 100%;
   height: 100vh;
   height: 100dvh;
-  padding: max(5px, env(safe-area-inset-top)) max(5px, env(safe-area-inset-right))
-    max(5px, env(safe-area-inset-bottom)) max(5px, env(safe-area-inset-left));
+  padding: env(safe-area-inset-top) max(4px, env(safe-area-inset-right))
+    env(safe-area-inset-bottom) max(4px, env(safe-area-inset-left));
 }
 .stage {
   width: 100%;
@@ -60,8 +60,8 @@ button:focus-visible, canvas:focus-visible, input:focus-visible { outline: 2px s
 }
 .console {
   --gap: clamp(4px, 1.5cqh, 12px);
-  --rail: clamp(84px, 21cqw, 245px);
-  --board-width: min(calc(100cqh * 10 / 9), calc(100cqw - 2 * var(--rail) - 2 * var(--gap)));
+  --rail: clamp(78px, 12cqw, 110px);
+  --board-width: min(100cqh, calc(100cqw - 2 * var(--rail) - 2 * var(--gap)));
   --ui-font: clamp(10px, 3.5cqh, 15px);
   display: grid;
   grid-template-areas: "navigation viewport interaction";
@@ -69,7 +69,7 @@ button:focus-visible, canvas:focus-visible, input:focus-visible { outline: 2px s
   grid-template-rows: minmax(0, 1fr);
   align-items: center;
   gap: var(--gap);
-  width: min(100%, calc(var(--board-width) + 640px + 2 * var(--gap)));
+  width: 100%;
   height: 100%;
   min-width: 0;
   min-height: 0;
@@ -81,6 +81,7 @@ button:focus-visible, canvas:focus-visible, input:focus-visible { outline: 2px s
   min-height: 0;
   height: 100%;
   display: grid;
+  grid-template-columns: minmax(0, 1fr);
   grid-template-rows: minmax(0, 1fr) auto;
   gap: var(--gap);
   padding: var(--gap);
@@ -93,9 +94,9 @@ button:focus-visible, canvas:focus-visible, input:focus-visible { outline: 2px s
 .viewport {
   grid-area: viewport;
   width: 100%;
-  aspect-ratio: 10 / 9;
+  aspect-ratio: 1;
   display: grid;
-  grid-template-rows: minmax(0, 8fr) minmax(0, 1fr);
+  grid-template: minmax(0, 1fr) / minmax(0, 1fr);
   background: #142a24;
   outline: 1px solid #bf9d5c;
   box-shadow: 0 0 0 2px #10211e;
@@ -110,60 +111,42 @@ button:focus-visible, canvas:focus-visible, input:focus-visible { outline: 2px s
   touch-action: manipulation;
   cursor: crosshair;
 }
-.party-strip {
-  --party-cell: calc(var(--board-width) / 10);
-  --sprite-overhang: calc(var(--party-cell) / 8);
+.party-panel {
   display: grid;
-  grid-template-columns: var(--party-cell) minmax(0, 1fr);
+  grid-template-rows: auto auto minmax(0, 1fr);
+  align-content: start;
+  gap: .3em;
   min-height: 0;
-  background: linear-gradient(to right, transparent calc(100% - 1px), #365247 0) 0 / 10% 100%,
-    #1b342c;
-  box-shadow: inset 0 1px #bf9d5c;
 }
 #partyMembers {
   display: flex;
-  min-width: 0;
+  flex-direction: column;
+  gap: .3em;
   min-height: 0;
-  margin-top: calc(-1 * var(--sprite-overhang));
-  padding-top: var(--sprite-overhang);
-  overflow: auto hidden;
-  scrollbar-width: none;
-  scroll-snap-type: x mandatory;
-  overscroll-behavior-inline: contain;
-  pointer-events: none;
+  overflow: hidden auto;
+  scrollbar-width: thin;
+  scrollbar-color: #63836b #172e27;
+  overscroll-behavior-block: contain;
 }
-#partyMembers::-webkit-scrollbar { display: none; }
 .party-action {
-  position: relative;
-  flex: 0 0 var(--party-cell);
-  width: var(--party-cell);
-  min-height: 0;
-  background: transparent;
-  border: 0;
-  border-radius: 0;
-  scroll-snap-align: start;
-  pointer-events: auto;
-}
-.party-action canvas {
-  position: absolute;
-  left: 0;
-  bottom: 0;
-  width: calc(var(--party-cell) + var(--sprite-overhang));
-  height: auto;
-  image-rendering: pixelated;
-  pointer-events: none;
-}
-.party-action:hover:not(:disabled) { background: #29483b; }
-.party-action[data-exhausted="true"] canvas { opacity: .62; }
-.party-action[data-inspected="true"] { box-shadow: inset 0 0 0 1px var(--gold); }
-.party-action[aria-pressed="true"] { background: #274957; box-shadow: inset 0 -2px var(--blue); }
-.nav-info {
-  min-height: 0;
   display: grid;
-  grid-template-rows: auto minmax(0, 1fr);
-  gap: var(--gap);
-  overflow: hidden;
+  grid-template-columns: clamp(16px, 6cqh, 36px) minmax(0, 1fr);
+  align-items: center;
+  flex: none;
+  gap: .35em;
+  min-width: 0;
+  min-height: clamp(25px, 8.5cqh, 46px);
+  padding: 2px .35em;
+  background: #20382e;
+  border-color: #4b6955;
+  text-align: left;
+  line-height: 1.05;
 }
+.party-action canvas { width: 100%; height: auto; image-rendering: pixelated; pointer-events: none; }
+.party-name { min-width: 0; overflow-wrap: anywhere; }
+.party-action[data-exhausted="true"] canvas { opacity: .62; }
+.party-action[data-inspected="true"] { border-color: var(--gold); }
+.party-action[aria-pressed="true"] { background: #274957; box-shadow: inset 0 -2px var(--blue); }
 .nav-head { display: flex; align-items: center; gap: var(--gap); }
 #menuToggle { flex: none; min-height: clamp(28px, 10cqh, 48px); padding: 0 .65em; }
 .module h2 {
@@ -176,6 +159,7 @@ button:focus-visible, canvas:focus-visible, input:focus-visible { outline: 2px s
 .screen-status {
   min-width: 0;
   overflow: hidden;
+  overflow-wrap: anywhere;
   padding: .26em .44em;
   color: var(--ink);
   border: 1px solid var(--line);
@@ -215,13 +199,11 @@ button:focus-visible, canvas:focus-visible, input:focus-visible { outline: 2px s
 .southwest { grid-area: sw; --direction: 225deg; }
 .south { grid-area: s; --direction: 180deg; }
 .southeast { grid-area: se; --direction: 135deg; }
-.interaction-info {
-  --roster-row: clamp(19px, 7.4cqh, 34px);
+.interaction {
+  --roster-row: clamp(17px, 6.6cqh, 34px);
   --roster-gap: clamp(1px, .5cqh, 3px);
-  min-height: 0;
-  display: grid;
-  grid-template-rows: calc(5 * var(--roster-row) + 4 * var(--roster-gap)) minmax(0, 1fr);
-  gap: var(--gap);
+  grid-template-rows: auto calc(5 * var(--roster-row) + 4 * var(--roster-gap))
+    minmax(0, 1fr) clamp(42px, 17cqh, 110px);
 }
 .encounter {
   min-height: 0;
@@ -235,6 +217,7 @@ button:focus-visible, canvas:focus-visible, input:focus-visible { outline: 2px s
   min-width: 0;
   padding: 0 .42em;
   text-align: left;
+  overflow-wrap: anywhere;
   color: var(--gold);
 }
 #enemyChoices {
@@ -296,24 +279,6 @@ button:focus-visible, canvas:focus-visible, input:focus-visible { outline: 2px s
 #speaker { color: var(--gold); font: 700 .8em/1.1 ui-monospace, monospace; text-transform: uppercase; }
 #message { margin: 0; overflow: auto; font-size: .9em; overflow-wrap: anywhere; }
 #questStatus { margin: .3em 0 0; color: var(--muted); font-size: .9em; }
-.action-controls {
-  display: flex;
-  justify-content: center;
-  align-items: flex-end;
-  gap: clamp(3px, 2cqh, 18px);
-}
-.action-controls button {
-  width: min(43%, clamp(32px, 15cqh, 72px));
-  aspect-ratio: 1;
-  border-radius: 50%;
-  color: #c9b58e;
-  background: #3e3930;
-  border-color: #746854;
-  font-weight: 750;
-  font-size: clamp(15px, 6cqh, 28px);
-}
-.action-controls button:first-child { margin-top: clamp(3px, 2cqh, 15px); }
-.action-controls button:last-child { margin-bottom: clamp(3px, 2cqh, 15px); }
 #optionsMenu {
   width: min(94vw, 360px);
   max-height: 90dvh;
@@ -356,16 +321,19 @@ button:focus-visible, canvas:focus-visible, input:focus-visible { outline: 2px s
   <div class="stage">
     <div class="console" id="game">
       <aside class="module navigation" aria-label="Navigation">
-        <div class="nav-info">
-          <div class="nav-head">
-            <button id="menuToggle" type="button" aria-haspopup="dialog">Menu</button>
-            <span class="screen-status" id="screenStatus" role="status" hidden></span>
-          </div>
-          <section class="dialogue" aria-live="polite" aria-atomic="true">
-            <span id="speaker">Quest</span>
-            <p id="message">Capture 4 monsters, then enter the dungeon in the east.</p>
-            <p id="questStatus"></p>
-          </section>
+        <div class="party-panel" role="group" aria-label="Party">
+          <h2>Party</h2>
+          <button class="party-action" id="inspectSummoner" type="button" aria-label="Inspect Summoner">
+            <canvas id="heroIcon" width="18" height="18" aria-hidden="true"></canvas>
+            <span class="party-name">Summoner</span>
+          </button>
+          <div id="partyMembers"></div>
+          <template id="partyMemberTemplate">
+            <button class="party-action" type="button" aria-pressed="false">
+              <canvas width="18" height="18" aria-hidden="true"></canvas>
+              <span class="party-name"></span>
+            </button>
+          </template>
         </div>
         <div class="dpad" aria-label="Movement controls" role="group">
           <button class="northwest" data-dx="-1" data-dy="-1" type="button" aria-label="Move northwest"></button>
@@ -380,42 +348,34 @@ button:focus-visible, canvas:focus-visible, input:focus-visible { outline: 2px s
       </aside>
       <section class="viewport" aria-label="Game viewport">
         <figure class="frame">
-          <canvas id="world" width="160" height="128" tabindex="0" aria-label="Game board. Use arrows or WASD to move the Summoner. Q, E, Z and C step diagonally. To move an ally, select it and tap a highlighted square."></canvas>
+          <canvas id="world" width="160" height="160" tabindex="0" aria-label="Game board. Use arrows or WASD to move the Summoner. Q, E, Z and C step diagonally. To move an ally, select it and tap a highlighted square."></canvas>
         </figure>
-        <div class="party-strip" role="group" aria-label="Party">
-          <button class="party-action" id="inspectSummoner" type="button" aria-label="Inspect Summoner">
-            <canvas id="heroIcon" width="18" height="18" aria-hidden="true"></canvas>
-          </button>
-          <div id="partyMembers"></div>
-          <template id="partyMemberTemplate">
-            <button class="party-action" type="button" aria-pressed="false">
-              <canvas width="18" height="18" aria-hidden="true"></canvas>
-            </button>
-          </template>
-        </div>
       </section>
       <aside class="module interaction" aria-label="Interaction">
-        <div class="interaction-info">
-          <section class="encounter" aria-labelledby="encounterTitle">
-            <h2 class="encounter-head" id="encounterTitle">
-              <button id="trackAll" type="button" title="Track all enemy coverage" aria-pressed="false">Encounter - 0</button>
-            </h2>
-            <div id="enemyChoices" role="group" aria-label="Wild creatures"></div>
-            <p id="emptyEncounter" hidden>No wild creatures</p>
-          </section>
-          <section class="inspector" aria-label="Creature inspector">
-            <h2 id="encounterName"></h2>
-            <div class="inspect-art">
-              <canvas id="portrait" width="20" height="20" aria-hidden="true"></canvas>
-              <canvas id="moveDiagram" role="img" aria-label="Movement diagram"></canvas>
-            </div>
-            <div id="encounterStatus"></div>
-          </section>
+        <div class="nav-head">
+          <button id="menuToggle" type="button" aria-haspopup="dialog">Menu</button>
+          <span class="screen-status" id="screenStatus" role="status" hidden></span>
         </div>
-        <div class="action-controls" role="group" aria-label="Reserved action buttons">
-          <button type="button" disabled aria-label="B, reserved">B</button>
-          <button type="button" disabled aria-label="A, reserved">A</button>
-        </div>
+        <section class="encounter" aria-labelledby="encounterTitle">
+          <h2 class="encounter-head" id="encounterTitle">
+            <button id="trackAll" type="button" title="Track all enemy coverage" aria-pressed="false">Encounter - 0</button>
+          </h2>
+          <div id="enemyChoices" role="group" aria-label="Wild creatures"></div>
+          <p id="emptyEncounter" hidden>No wild creatures</p>
+        </section>
+        <section class="inspector" aria-label="Creature inspector">
+          <h2 id="encounterName"></h2>
+          <div class="inspect-art">
+            <canvas id="portrait" width="20" height="20" aria-hidden="true"></canvas>
+            <canvas id="moveDiagram" role="img" aria-label="Movement diagram"></canvas>
+          </div>
+          <div id="encounterStatus"></div>
+        </section>
+        <section class="dialogue" aria-live="polite" aria-atomic="true">
+          <span id="speaker">Quest</span>
+          <p id="message">Capture 4 monsters, then enter the dungeon in the east.</p>
+          <p id="questStatus"></p>
+        </section>
       </aside>
     </div>
   </div>
@@ -450,8 +410,6 @@ const createEmbeddedEngine = Module;
 
 const variant = [
   '[faerie-lab:chess]',
-  'maxFile = j',
-  'maxRank = 8',
   'castling = false',
   'checking = true',
   'king = k',
@@ -470,8 +428,7 @@ const variant = [
   'extinctionPieceTypesWhite = k',
   'extinctionValue = loss',
   'nMoveRule = 0',
-  'nFoldRule = 0',
-  'startFen = 10/10/10/4t5/10/4K5/10/10 b - - 0 1'
+  'nFoldRule = 0'
 ].join('\n');
 // Enable the extra piece types only when they appear in the position.
 const roomVariant = variant.replace('knight = -', 'knight = n') + '\ncustomPiece5 = f:F\ncustomPiece6 = w:W';
@@ -481,21 +438,30 @@ const compoundPieces = [
   ['h', 'customPiece9 = h:WA']
 ];
 
+function sizedVariant(rules, {width, height}) {
+  const ranks = Array(height).fill(String(width));
+  ranks[0] = (width - 1) + 't';
+  ranks[height - 1] = 'K' + (width - 1);
+  return rules + '\nmaxFile = ' + 'abcdefghij'[width - 1] + '\nmaxRank = ' + height
+    + '\nstartFen = ' + ranks.join('/') + ' b - - 0 1';
+}
+
 async function openEmbeddedEncounterEngine(wasmBinary) {
   // Emscripten still asks for a file identifier even with bytes supplied.
   // A relative URL cannot be resolved from an inline worker's blob URL.
   const engine = await createEmbeddedEngine({wasmBinary, locateFile: name => name});
   const name = engine.identify();
-  const probe = engine.run(variant, '', '', 'position', 0);
-  if (!name.includes('Fairy-Stockfish') || !/^e5f5:\s*1$/m.test(probe)) {
-    throw new Error('The engine could not load the 10×8 encounter variant.');
+  const probeFen = '4t5/10/10/10/10/10/10/10/10/4K5 b - - 0 1';
+  const probe = engine.run(sizedVariant(variant, {width: 10, height: 10}), probeFen, '', 'position', 0);
+  if (!name.includes('Fairy-Stockfish') || !/^e10f10:\s*1$/m.test(probe)) {
+    throw new Error('The engine could not load the 10×10 encounter variant.');
   }
   return {
     name: name.split('\n')[0],
-    search(fen) {
+    search(fen, board) {
       const pieces = fen.split(' ', 1)[0];
       const kinds = pieces.toLowerCase();
-      let rules = /[nfw]/.test(kinds) ? roomVariant : variant;
+      let rules = sizedVariant(/[nfw]/.test(kinds) ? roomVariant : variant, board);
       for (const [letter, rule] of compoundPieces) {
         if (kinds.includes(letter)) rules += '\n' + rule;
       }
@@ -504,7 +470,7 @@ async function openEmbeddedEncounterEngine(wasmBinary) {
       const started = performance.now();
       const raw = engine.run(rules, fen, '', 'depth', 16);
       const elapsedMs = performance.now() - started;
-      const best = raw.match(/^bestmove ([a-j][1-8][a-j][1-8])(?:\s|$)/m);
+      const best = raw.match(/^bestmove ([a-j](?:10|[1-9])[a-j](?:10|[1-9]))(?:\s|$)/m);
       if (!best) throw new Error('The engine returned no wild creature move.');
       return {move: best[1], elapsedMs};
     }
@@ -522,7 +488,7 @@ self.onmessage = async ({data}) => {
     if (data.wasm) {
       engine = await openEmbeddedEncounterEngine(data.wasm);
     }
-    self.postMessage({id: data.id, result: data.wasm ? engine.name : engine.search(data.fen)});
+    self.postMessage({id: data.id, result: data.wasm ? engine.name : engine.search(data.fen, data.board)});
   } catch (error) {
     self.postMessage({id: data.id, error: String(error.message || error)});
   }
@@ -533,13 +499,13 @@ self.onmessage = async ({data}) => {
 
 // The world uses 16-pixel tiles. Combat and exploration both use the same map coordinates.
 const tileSize = 16;
-const viewWidth = 10;
-const viewHeight = 8;
-const mapWidth = 40;
-const mapHeight = 24;
-const summonerStart = {x: 5, y: 11};
-const stoneRoom = {x: 30, y: 8, entranceY: 13};
-const chestSquare = {x: stoneRoom.x + viewWidth / 2 - 1, y: stoneRoom.y};
+const viewportSize = 10;
+const worldBoardSize = {width: 10, height: 10};
+const mapWidth = worldBoardSize.width * 4;
+const mapHeight = worldBoardSize.height * 3;
+const summonerStart = {x: 5, y: 14};
+const stoneRoom = {x: 30, y: 10, width: 10, height: 10, entranceY: 16};
+const chestSquare = {x: stoneRoom.x + stoneRoom.width / 2 - 1, y: stoneRoom.y};
 const dungeonPartySize = 5;
 const encounterDistance = 3;
 const motionMs = 105;
@@ -547,6 +513,7 @@ const reactions = 420;
 const dpadHoldDelay = 230;
 const dpadStepDelay = 120;
 const world = document.querySelector('#world');
+world.width = world.height = viewportSize * tileSize;
 const context = world.getContext('2d');
 const boardFrame = world.closest('.frame');
 const screenStatus = document.querySelector('#screenStatus');
@@ -632,7 +599,7 @@ function createWorkerEngine() {
     worker.terminate();
     throw error;
   }).finally(() => URL.revokeObjectURL(workerUrl));
-  return {ready, search: fen => request({fen})};
+  return {ready, search: (fen, {width, height}) => request({fen, board: {width, height}})};
 }
 
 let encounterEngine;
@@ -660,7 +627,7 @@ function startEncounterEngine() {
   const loading = loadEncounterEngine();
   encounterEngine = {
     ready: loading.then(engine => engine.name),
-    search: fen => loading.then(engine => engine.search(fen))
+    search: (fen, board) => loading.then(engine => engine.search(fen, board))
   };
   encounterEngine.ready.then(name => {
     engineStatus.textContent = 'Fairy-Stockfish ready';
@@ -909,14 +876,14 @@ const grasslandEncounters = {
 };
 const fixedEncounters = {method: 'fixed'};
 const boardEncounterOverrides = new Map([
-  ['0,8', {fixed: [[frogKind, 7, 10]], afterCapture: grasslandEncounters, reserved: [summonerStart]}],
-  ['10,8', {fixed: [[tigerKind, 14, 9]], afterCapture: grasslandEncounters}],
-  ['20,8', {
-    fixed: [[elephantKind, 24, 11]], afterCapture: grasslandEncounters,
+  ['0,10', {fixed: [[frogKind, 7, 13]], afterCapture: grasslandEncounters, reserved: [summonerStart]}],
+  ['10,10', {fixed: [[tigerKind, 14, 12]], afterCapture: grasslandEncounters}],
+  ['20,10', {
+    fixed: [[elephantKind, 24, 14]], afterCapture: grasslandEncounters,
     reserved: [{x: stoneRoom.x - 1, y: stoneRoom.entranceY}]
   }],
-  ['20,0', {fixed: [[silverKind, 24, 5]], afterCapture: grasslandEncounters}],
-  ['30,8', {fixed: [[knightKind, 35, 12], [ferzKind, 34, 10], [wazirKind, 36, 13]]}]
+  ['20,0', {fixed: [[silverKind, 24, 6]], afterCapture: grasslandEncounters}],
+  ['30,10', {fixed: [[knightKind, 35, 15], [ferzKind, 34, 13], [wazirKind, 36, 16]]}]
 ]);
 
 function noise(x, y) {
@@ -931,6 +898,14 @@ function isChestSquare(x, y) {
   return trophyChest !== 'hidden' && y === chestSquare.y && (x === chestSquare.x || x === chestSquare.x + 1);
 }
 
+function grasslandTerrainRow(y) {
+  // Extend each original eight-row band by one row at either edge.
+  // Continuing the old edge terrain keeps crossings open or blocked in the same places.
+  const band = Math.floor(y / worldBoardSize.height);
+  const withinBand = y % worldBoardSize.height;
+  return band * 8 + Math.max(0, Math.min(7, withinBand - 1));
+}
+
 function tileAt(x, y) {
   if (x < 0 || y < 0 || x >= mapWidth || y >= mapHeight) return 'void';
   if (onBoard({x, y}, stoneRoom)) {
@@ -938,10 +913,11 @@ function tileAt(x, y) {
     if (x === stoneRoom.x && y === stoneRoom.entranceY) {
       return stoneRoomSealed || !hasDungeonParty() ? 'gate' : 'path';
     }
-    const edge = x === stoneRoom.x || x === stoneRoom.x + viewWidth - 1
-      || y === stoneRoom.y || y === stoneRoom.y + viewHeight - 1;
+    const edge = x === stoneRoom.x || x === stoneRoom.x + stoneRoom.width - 1
+      || y === stoneRoom.y || y === stoneRoom.y + stoneRoom.height - 1;
     return edge ? 'wall' : 'floor';
   }
+  y = grasslandTerrainRow(y);
   const key = x + ',' + y;
   if (trees.has(key)) return 'tree';
   if (stones.has(key)) return 'stone';
@@ -1144,16 +1120,25 @@ function distance(a, b) {
   return Math.max(Math.abs(a.x - b.x), Math.abs(a.y - b.y));
 }
 
-function boardOrigin(position) {
+function boardBoundsAt(position) {
+  const {width, height} = worldBoardSize;
   return {
-    x: Math.floor(position.x / viewWidth) * viewWidth,
-    y: Math.floor(position.y / viewHeight) * viewHeight
+    x: Math.floor(position.x / width) * width,
+    y: Math.floor(position.y / height) * height,
+    width, height
+  };
+}
+
+function viewportOrigin(board) {
+  return {
+    x: board.x - Math.floor((viewportSize - board.width) / 2),
+    y: board.y - Math.floor((viewportSize - board.height) / 2)
   };
 }
 
 function onBoard(position, board) {
-  return position.x >= board.x && position.x < board.x + viewWidth
-    && position.y >= board.y && position.y < board.y + viewHeight;
+  return position.x >= board.x && position.x < board.x + board.width
+    && position.y >= board.y && position.y < board.y + board.height;
 }
 
 let hero, encounterBoards, enemies, party, selectedAlly, mode, turn, timer, frameId;
@@ -1211,9 +1196,9 @@ function fixedPopulation(spawns) {
 
 function createEncounterBoards() {
   const boards = new Map();
-  for (let y = 0; y < mapHeight; y += viewHeight) {
-    for (let x = 0; x < mapWidth; x += viewWidth) {
-      const origin = {x, y};
+  for (let y = 0; y < mapHeight; y += worldBoardSize.height) {
+    for (let x = 0; x < mapWidth; x += worldBoardSize.width) {
+      const origin = boardBoundsAt({x, y});
       const key = boardKey(origin);
       const {fixed, encounters = grasslandEncounters, afterCapture, reserved = []} =
         boardEncounterOverrides.get(key) ?? {};
@@ -1229,7 +1214,7 @@ function createEncounterBoards() {
 }
 
 function encounterBoardAt(square) {
-  return encounterBoards.get(boardKey(boardOrigin(square)));
+  return encounterBoards.get(boardKey(boardBoundsAt(square)));
 }
 
 function activeEncounterTime() {
@@ -1253,10 +1238,10 @@ function isBoardExit(square, origin) {
 }
 
 function spawnSquares(board, entry) {
-  const {x, y} = board.origin;
+  const {x, y, width, height} = board.origin;
   const squares = [];
-  for (let row = y; row < y + viewHeight; row++) {
-    for (let col = x; col < x + viewWidth; col++) {
+  for (let row = y; row < y + height; row++) {
+    for (let col = x; col < x + width; col++) {
       const square = {x: col, y: row};
       if (distance(square, entry) <= 2 || !passable(col, row) || allyAt(square)) continue;
       if (isBoardExit(square, board.origin) || board.reserved.some(position => occupies(position, square))) continue;
@@ -1502,7 +1487,7 @@ function restartDungeon() {
 }
 
 function legalMoves(actor, moves) {
-  const board = boardOrigin(actor);
+  const board = boardBoundsAt(actor);
   return moves.map(move => ({x: actor.x + move.x, y: actor.y + move.y}))
     .filter(target => onBoard(target, board) && passable(target.x, target.y));
 }
@@ -1512,7 +1497,7 @@ function allyAt(square) {
 }
 
 function threatens(unit, square, wild) {
-  if (!unit.position || !onBoard(unit.position, boardOrigin(square))) return false;
+  if (!unit.position || !onBoard(unit.position, boardBoundsAt(square))) return false;
   const moves = wild ? unit.kind.wildMoves ?? unit.kind.moves : unit.kind.moves;
   return moves.some(({x, y}) => unit.position.x + x === square.x && unit.position.y + y === square.y);
 }
@@ -1551,7 +1536,7 @@ function enemyDestinations(unit) {
 
 function summonerMove(target) {
   if (!passable(target.x, target.y) || allyAt(target)) return null;
-  const crossing = !onBoard(target, boardOrigin(hero));
+  const crossing = !onBoard(target, boardBoundsAt(hero));
   if (!crossing) {
     if (enemyAt(target)?.kind.royal) return null;
     return {landing: target, crossing, unsafe: !summonerSafeAt(target, enemies, target)};
@@ -1630,6 +1615,7 @@ function recruitEnemy(ally) {
   ally.recruitedInDungeon = onBoard(ally.position, stoneRoom);
   ally.position = null;
   const button = partyMemberTemplate.content.firstElementChild.cloneNode(true);
+  button.querySelector('.party-name').textContent = ally.kind.name;
   sprite(button.querySelector('canvas').getContext('2d'), ally.kind.art, ally.kind.palette, 0, 0);
   ally.button = button;
   button.addEventListener('click', () => selectAlly(ally));
@@ -1638,7 +1624,7 @@ function recruitEnemy(ally) {
   const opensGate = enemies.length === 0 && clearEncounter();
   const detail = opensGate ? ' The gate opened and a chest appeared at the north wall.'
     : !enteredStoneRoom && party.length === dungeonPartySize - 1 ? ' The east dungeon is now open.'
-    : enemies.length ? '' : ' Select it in the party row to deploy it.';
+    : enemies.length ? '' : ' Select it in the party panel to deploy it.';
   narrate('Party', ally.kind.name + ' joined your party.' + detail);
 }
 
@@ -1656,9 +1642,10 @@ function openTrophyChest() {
 
 function worldPoint(event, board) {
   const rect = world.getBoundingClientRect();
+  const origin = viewportOrigin(board);
   return {
-    x: (event.clientX - rect.left) * world.width / rect.width + board.x * tileSize,
-    y: (event.clientY - rect.top) * world.height / rect.height + board.y * tileSize
+    x: (event.clientX - rect.left) * world.width / rect.width + origin.x * tileSize,
+    y: (event.clientY - rect.top) * world.height / rect.height + origin.y * tileSize
   };
 }
 
@@ -1754,9 +1741,10 @@ function drawTrophyChest() {
 }
 
 function draw(time) {
-  const board = boardOrigin(hero);
-  const right = board.x + viewWidth;
-  const bottom = board.y + viewHeight;
+  const board = boardBoundsAt(hero);
+  const origin = viewportOrigin(board);
+  const right = board.x + board.width;
+  const bottom = board.y + board.height;
   const outdoors = !onBoard(hero, stoneRoom);
   const inBattle = mode === 'battle';
   const moves = selectedAlly ? allyDestinations(selectedAlly)
@@ -1764,10 +1752,13 @@ function draw(time) {
       .filter(square => summonerMove(square)?.unsafe === false) : [];
   const tracked = enemyTracking ?? hoveringEnemy(board, time);
   const threats = enemyCoverage(tracked === 'all' ? enemies : tracked ? [tracked] : []);
+  if (board.width < viewportSize || board.height < viewportSize) {
+    fill(context, colors.wall[0], 0, 0, world.width, world.height);
+  }
   for (let y = board.y; y < bottom; y++) {
     for (let x = board.x; x < right; x++) {
-      const sx = (x - board.x) * tileSize;
-      const sy = (y - board.y) * tileSize;
+      const sx = (x - origin.x) * tileSize;
+      const sy = (y - origin.y) * tileSize;
       const terrain = tileAt(x, y);
       if (terrain !== 'chest') context.drawImage(groundTile(terrain, x, y), sx, sy);
       if (outdoors && (x === board.x || x === right - 1 || y === board.y || y === bottom - 1)) {
@@ -1801,15 +1792,15 @@ function draw(time) {
   const renderedActors = actors.map(actor => ({actor, position: atTime(actor.position, time)}));
   for (let y = board.y; y < bottom; y++) {
     for (let x = board.x; x < right; x++) {
-      const sx = (x - board.x) * tileSize;
-      const sy = (y - board.y) * tileSize;
+      const sx = (x - origin.x) * tileSize;
+      const sy = (y - origin.y) * tileSize;
       const tile = tileAt(x, y);
       if (tile === 'stone') rock(sx, sy, noise(x, y) % 2);
       if (tile === 'tree') tree(sx, sy, noise(x, y) % 12);
     }
     renderedActors.filter(entry => Math.floor(entry.position.y / tileSize) === y).forEach(({actor, position}) => {
-      const sx = position.x - board.x * tileSize;
-      const sy = position.y - board.y * tileSize;
+      const sx = position.x - origin.x * tileSize;
+      const sy = position.y - origin.y * tileSize;
       const isSummoner = actor.position === hero;
       if (isSummoner && (hero.facing === 'east' || hero.facing === 'west')) {
         fill(context, '#233343a0', sx + 5, sy + 13, 6, 2);
@@ -1825,9 +1816,9 @@ function draw(time) {
       if (!actor.friendly && moves.some(move => occupies(actor.position, move))) markSquare(sx, sy, '#ffe399');
     });
   }
-  if (summonerInCheck() || time < illegalMoveUntil) drawCheckMark(hero, board, time);
+  if (summonerInCheck() || time < illegalMoveUntil) drawCheckMark(hero, origin, time);
   const king = enemyKing();
-  if (king && !enemyKingSafeAt(king.position)) drawCheckMark(king.position, board, time);
+  if (king && !enemyKingSafeAt(king.position)) drawCheckMark(king.position, origin, time);
 }
 
 function renderFrame(time) {
@@ -1851,10 +1842,10 @@ function waitForEnemy() {
 
 function encounterFen(board) {
   const ranks = [];
-  for (let y = board.y; y < board.y + viewHeight; y++) {
+  for (let y = board.y; y < board.y + board.height; y++) {
     let rank = '';
     let empty = 0;
-    for (let x = board.x; x < board.x + viewWidth; x++) {
+    for (let x = board.x; x < board.x + board.width; x++) {
       const square = {x, y};
       const ally = allyAt(square);
       const enemy = enemyAt(square);
@@ -1876,21 +1867,22 @@ function encounterFen(board) {
 
 function engineSquare(square, board) {
   const file = 'abcdefghij'[square.x - board.x];
-  return file + (viewHeight - (square.y - board.y));
+  return file + (board.height - (square.y - board.y));
 }
 
 const tigerEndgames = new Map();
 
 function buildTigerEndgame(board) {
-  const size = viewWidth * viewHeight;
+  const {width, height} = board;
+  const size = width * height;
   const stateCount = 2 * size * size;
-  const squareIndex = square => (square.y - board.y) * viewWidth + square.x - board.x;
+  const squareIndex = square => (square.y - board.y) * width + square.x - board.x;
   const stateIndex = (kingSquare, tigerSquare, side) => (kingSquare * size + tigerSquare) * 2 + side;
   const kingSteps = [];
   const tigerSteps = [];
   const openSquares = [];
   for (let index = 0; index < size; index++) {
-    const square = {x: board.x + index % viewWidth, y: board.y + Math.floor(index / viewWidth)};
+    const square = {x: board.x + index % width, y: board.y + Math.floor(index / width)};
     if (!passable(square.x, square.y)) continue;
     openSquares.push(index);
     kingSteps[index] = legalMoves(square, kingMoves).map(squareIndex);
@@ -1964,7 +1956,7 @@ function chooseTigerDefense(board, tiger, moves, preferred) {
   if (!tigerEndgames.has(key)) tigerEndgames.set(key, buildTigerEndgame(board));
   const value = tigerEndgames.get(key);
   const kingClosingFromWest = hero.x < tiger.x && distance(hero, tiger) <= 3;
-  const nearEastEdge = tiger.x >= board.x + viewWidth - 3;
+  const nearEastEdge = tiger.x >= board.x + board.width - 3;
   let best = preferred;
   let bestValue = value(hero, best);
   for (const move of moves) {
@@ -1996,9 +1988,9 @@ async function moveEnemy() {
   const moves = enemies.flatMap(unit => enemyDestinations(unit).map(square => ({unit, square})));
   let choice;
   if (moves.length > 0 && encounterEngine) {
-    const board = boardOrigin(hero);
+    const board = boardBoundsAt(hero);
     try {
-      const {move, elapsedMs} = await encounterEngine.search(encounterFen(board));
+      const {move, elapsedMs} = await encounterEngine.search(encounterFen(board), board);
       if (game !== gameNumber) return;
       const preferred = moves.find(({unit, square}) => engineSquare(unit.position, board) + engineSquare(square, board) === move);
       if (!preferred) throw new Error('The engine returned a move outside the creature’s legal squares.');
@@ -2237,11 +2229,6 @@ mirrorInterface.addEventListener('change', () => {
 });
 trackAll.addEventListener('click', () => toggleTracking('all'));
 inspectSummoner.addEventListener('click', () => inspectCreature(summonerInspection));
-partyMembers.addEventListener('wheel', event => {
-  if (event.deltaX || !event.deltaY || partyMembers.scrollWidth <= partyMembers.clientWidth) return;
-  event.preventDefault();
-  partyMembers.scrollLeft += Math.sign(event.deltaY) * partyMembers.firstElementChild.offsetWidth;
-}, {passive: false});
 world.addEventListener('pointermove', event => {
   if (event.pointerType === 'touch') return;
   boardPointer = {clientX: event.clientX, clientY: event.clientY};
@@ -2252,24 +2239,30 @@ world.addEventListener('pointerleave', () => {
   animate();
 });
 world.addEventListener('click', event => {
-  const point = worldPoint(event, boardOrigin(hero));
+  const point = worldPoint(event, boardBoundsAt(hero));
   const x = Math.floor(point.x / tileSize);
   const y = Math.floor(point.y / tileSize);
   const square = {x, y};
-  if (!onBoard(square, boardOrigin(hero))) return;
+  if (!onBoard(square, boardBoundsAt(hero))) return;
   const ally = allyAt(square);
   const enemy = enemyAt(square);
   if (ally) {
     selectAlly(ally);
     return;
   }
-  if (enemy) inspectCreature(enemy);
+  if (enemy) {
+    boardPointer = null;
+    inspectCreature(enemy);
+  }
   if (occupies(hero, square)) {
     inspectCreature(summonerInspection);
     cancelAllySelection();
     return;
   }
-  if (!playerCanAct()) return;
+  if (!playerCanAct()) {
+    if (enemy) toggleTracking(enemy);
+    return;
+  }
   if (isChestSquare(x, y)) {
     openTrophyChest();
     return;
@@ -2285,14 +2278,17 @@ world.addEventListener('click', event => {
       }
       selectedAlly = null;
       finishPlayerAction(square);
-    } else if (allyDestinations(selectedAlly, true).some(destination => occupies(destination, square))) {
+      return;
+    }
+    if (allyDestinations(selectedAlly, true).some(destination => occupies(destination, square))) {
       rejectMove('That move would leave the Summoner in check.');
     } else if (!enemy) {
       rejectMove('That ally cannot move there.');
     }
-  } else if (!enemy || distance(hero, square) <= 1) {
-    moveHero(x - hero.x, y - hero.y);
+  } else if ((!enemy || distance(hero, square) <= 1) && moveHero(x - hero.x, y - hero.y)) {
+    return;
   }
+  if (enemy) toggleTracking(enemy);
 });
 
 sprite(document.querySelector('#heroIcon').getContext('2d'), heroArt, heroPalette, 0, 0);
