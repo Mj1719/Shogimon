@@ -296,6 +296,8 @@ button:focus-visible, canvas:focus-visible, input:focus-visible { outline: 2px s
 #engineStatus { margin: 5px 0 0; font: 11px/1.25 ui-monospace, monospace; }
 .menu-actions { display: flex; flex-wrap: wrap; gap: 6px; }
 .menu-actions button { min-height: 36px; padding: 0 10px; }
+.menu-actions button:disabled { opacity: .55; }
+#saveStatus, #saveBusy, #adventureQuestion { margin: 8px 0; color: var(--muted); font-size: .9em; }
 .rotate-notice { display: none; }
 @media (orientation: portrait) {
   .shell, #optionsMenu { display: none; }
@@ -384,11 +386,22 @@ button:focus-visible, canvas:focus-visible, input:focus-visible { outline: 2px s
 <dialog id="optionsMenu" aria-labelledby="optionsTitle">
   <h2 id="optionsTitle">Options</h2>
   <label><input id="mirrorInterface" type="checkbox"> Mirror side controls</label>
-  <div class="menu-actions">
+  <div class="menu-actions" id="optionsActions">
+    <button id="newGame" type="button">New Game</button>
+    <button id="saveGame" type="button">Save Game</button>
+    <button id="loadGame" type="button" disabled>Load Game</button>
     <button id="restartDungeon" type="button" hidden>Restart dungeon</button>
-    <button id="restart" type="button">Restart demo</button>
     <button id="closeMenu" type="button">Close</button>
   </div>
+  <section id="adventureConfirmation" aria-labelledby="adventureQuestion" hidden>
+    <p id="adventureQuestion"></p>
+    <div class="menu-actions">
+      <button id="confirmAdventure" type="button"></button>
+      <button id="cancelAdventure" type="button">Cancel</button>
+    </div>
+  </section>
+  <p id="saveBusy" hidden>Save Game is available after this turn finishes.</p>
+  <p id="saveStatus" role="status" hidden></p>
   <details><summary>Engine diagnostics</summary><p id="engineStatus" role="status">Fairy-Stockfish · loading</p></details>
 </dialog>
 <!-- Fairy-Stockfish engine code is GPL-3.0-or-later. Corresponding source and license
@@ -501,6 +514,7 @@ self.onmessage = async ({data}) => {
 // The world uses 16-pixel tiles. Combat and exploration both use the same map coordinates.
 const tileSize = 16;
 const viewportSize = 10;
+const worldMapId = 'wild-plains';
 const worldBoardSize = {width: 10, height: 10};
 const mapWidth = worldBoardSize.width * 4;
 const mapHeight = worldBoardSize.height * 3;
@@ -538,6 +552,16 @@ const engineStatus = document.querySelector('#engineStatus');
 const game = document.querySelector('#game');
 const optionsMenu = document.querySelector('#optionsMenu');
 const mirrorInterface = document.querySelector('#mirrorInterface');
+const optionsActions = document.querySelector('#optionsActions');
+const newGameButton = document.querySelector('#newGame');
+const saveGameButton = document.querySelector('#saveGame');
+const loadGameButton = document.querySelector('#loadGame');
+const adventureConfirmation = document.querySelector('#adventureConfirmation');
+const adventureQuestion = document.querySelector('#adventureQuestion');
+const confirmAdventure = document.querySelector('#confirmAdventure');
+const cancelAdventure = document.querySelector('#cancelAdventure');
+const saveBusy = document.querySelector('#saveBusy');
+const saveStatus = document.querySelector('#saveStatus');
 const portraitViewport = window.matchMedia('(orientation: portrait)');
 
 function embeddedWasmBytes() {
@@ -813,58 +837,73 @@ const cranePalette = ['', '#28364d', '#8fafc6', '#f3f6eb', '#de5e64', '#edaa46']
 const kirinPalette = ['', '#233649', '#268b85', '#5fcb9b', '#e9d188', '#fcad52'];
 const phoenixPalette = ['', '#522939', '#ad483a', '#ea7339', '#ffd25d', '#fff1a0'];
 const frogKind = {
+  id: 'frog',
   name: 'Frog', art: frogArt, palette: frogPalette, detail: 'Two-square leaps',
   moves: kingMoves.filter(({x, y}) => !x || !y).map(({x, y}) => ({x: x * 2, y: y * 2})),
   wildLetter: 'o', alliedLetter: 'O'
 };
 const tigerKind = {
+  id: 'blind-tiger',
   name: 'Blind Tiger', art: tigerArt, palette: tigerPalette, detail: 'Faces west',
   moves: tigerMoves, wildLetter: 't', alliedLetter: 'U'
 };
 const elephantKind = {
+  id: 'elephant',
   name: 'Elephant', art: elephantArt, palette: elephantPalette, detail: 'Two-square diagonal leaps',
   moves: kingMoves.filter(({x, y}) => x && y).map(({x, y}) => ({x: x * 2, y: y * 2})),
   wildLetter: 'e', alliedLetter: 'E'
 };
 const knightKind = {
+  id: 'knight',
   name: 'Knight', art: knightArt, palette: knightPalette, detail: 'L-shaped leaps',
   moves: [{x:-2,y:-1}, {x:-2,y:1}, {x:-1,y:-2}, {x:-1,y:2}, {x:1,y:-2}, {x:1,y:2}, {x:2,y:-1}, {x:2,y:1}],
   wildLetter: 'n', alliedLetter: 'N'
 };
 const ferzKind = {
+  id: 'ferz',
   name: 'Ferz', art: ferzArt, palette: ferzPalette, detail: 'One square diagonally',
   moves: kingMoves.filter(({x, y}) => x && y), wildLetter: 'f', alliedLetter: 'F'
 };
 const wazirKind = {
+  id: 'wazir',
   name: 'Wazir', art: wazirArt, palette: wazirPalette, detail: 'One square orthogonally',
   moves: kingMoves.filter(({x, y}) => !x || !y), wildLetter: 'w', alliedLetter: 'W'
 };
 const silverKind = {
+  id: 'silver-general',
   name: 'Silver General', art: silverArt, palette: silverPalette, detail: 'Forward or diagonal',
   moves: kingMoves.filter(({x, y}) => y < 0 || (x && y)),
   wildMoves: kingMoves.filter(({x, y}) => y > 0 || (x && y)),
   wildLetter: 's', alliedLetter: 'S'
 };
 const craneKind = {
+  id: 'crane',
   name: 'Crane', art: craneArt, palette: cranePalette, detail: 'Frog and Elephant leaps',
   moves: [...frogKind.moves, ...elephantKind.moves], wildLetter: 'c', alliedLetter: 'C'
 };
 const kirinKind = {
+  id: 'kirin',
   name: 'Kirin', art: kirinArt, palette: kirinPalette, detail: 'Ferz steps and Frog leaps',
   moves: [...ferzKind.moves, ...frogKind.moves], wildLetter: 'i', alliedLetter: 'I'
 };
 const phoenixKind = {
+  id: 'phoenix',
   name: 'Phoenix', art: phoenixArt, palette: phoenixPalette, detail: 'Wazir steps and Elephant leaps',
   moves: [...wazirKind.moves, ...elephantKind.moves], wildLetter: 'h', alliedLetter: 'H'
 };
 // Scenarios can use this kind to give the enemy side a royal King.
 const royalKingKind = {
+  id: 'king',
   name: 'King', art: royalKingArt, palette: royalKingPalette, detail: 'Royal · one square',
   moves: kingMoves, wildLetter: 'k', royal: true
 };
 const summonerInspection = {
   kind: {name: 'Summoner', art: heroArt, palette: heroPalette, moves: kingMoves, detail: 'One square in any direction'}
 };
+const creatureKindsById = new Map([
+  frogKind, tigerKind, elephantKind, knightKind, ferzKind, wazirKind,
+  silverKind, craneKind, kirinKind, phoenixKind, royalKingKind
+].map(kind => [kind.id, kind]));
 
 const grasslandEncounters = {
   method: 'perSquare',
@@ -896,8 +935,8 @@ function hasDungeonParty() {
   return party.length + 1 >= dungeonPartySize;
 }
 
-function isChestSquare(x, y) {
-  return trophyChest !== 'hidden' && y === chestSquare.y && (x === chestSquare.x || x === chestSquare.x + 1);
+function isChestSquare(x, y, chest = trophyChest) {
+  return chest !== 'hidden' && y === chestSquare.y && (x === chestSquare.x || x === chestSquare.x + 1);
 }
 
 function grasslandTerrainRow(y) {
@@ -908,12 +947,14 @@ function grasslandTerrainRow(y) {
   return band * 8 + Math.max(0, Math.min(7, withinBand - 1));
 }
 
-function tileAt(x, y) {
+function tileAt(x, y, dungeon) {
   if (x < 0 || y < 0 || x >= mapWidth || y >= mapHeight) return 'void';
   if (onBoard({x, y}, stoneRoom)) {
-    if (isChestSquare(x, y)) return 'chest';
+    if (isChestSquare(x, y, dungeon?.chest)) return 'chest';
     if (x === stoneRoom.x && y === stoneRoom.entranceY) {
-      return stoneRoomSealed || !hasDungeonParty() ? 'gate' : 'path';
+      const sealed = dungeon?.sealed ?? stoneRoomSealed;
+      const hasParty = dungeon?.hasParty ?? hasDungeonParty();
+      return sealed || !hasParty ? 'gate' : 'path';
     }
     const edge = x === stoneRoom.x || x === stoneRoom.x + stoneRoom.width - 1
       || y === stoneRoom.y || y === stoneRoom.y + stoneRoom.height - 1;
@@ -1351,6 +1392,144 @@ function removeEncounterCreatures(board, creatures) {
   }
 }
 
+// Adventure snapshots contain game data only. Board IDs use the map's grid coordinates.
+const saveVersion = 1;
+
+function snapshotPosition(position) {
+  return position ? {x: position.x, y: position.y} : null;
+}
+
+function snapshotCreature(unit) {
+  return {kindId: unit.kind.id, position: snapshotPosition(unit.position)};
+}
+
+function snapshotAdventure() {
+  const now = activeEncounterTime();
+  const boards = Object.fromEntries([...encounterBoards].map(([id, board]) => [id, {
+    introCaptured: Boolean(board.fixed && board.config !== fixedEncounters),
+    population: board.population?.map(snapshotCreature) ?? null,
+    remainingMs: board.leftAt === null || board.config === fixedEncounters ? null
+      : Math.max(0, board.config.regenerationMs - (now - board.leftAt))
+  }]));
+  return {
+    version: saveVersion,
+    mapId: worldMapId,
+    boardId: boardKey(boardBoundsAt(hero)),
+    hero: {...snapshotPosition(hero), facing: hero.facing ?? 'south'},
+    mode, turn,
+    dungeon: {sealed: stoneRoomSealed, entered: enteredStoneRoom, chest: trophyChest},
+    party: party.map(ally => ({
+      ...snapshotCreature(ally),
+      exhausted: Boolean(ally.exhausted),
+      recruitedInDungeon: Boolean(ally.recruitedInDungeon)
+    })),
+    boards
+  };
+}
+
+function decodePosition(position, board, dungeon, occupied) {
+  const {x, y} = position ?? {};
+  if (!Number.isInteger(x) || !Number.isInteger(y) || !onBoard({x, y}, board)
+    || !passableTerrain(tileAt(x, y, dungeon))) return null;
+  const key = boardKey({x, y});
+  if (occupied.has(key)) return null;
+  occupied.add(key);
+  return actorAt(x, y);
+}
+
+function decodeCreature(saved, board, dungeon, occupied) {
+  const kind = creatureKindsById.get(saved?.kindId);
+  if (!kind) return null;
+  if (saved.position === null) return {kind, position: null};
+  const position = decodePosition(saved.position, board, dungeon, occupied);
+  return position ? {kind, position} : null;
+}
+
+function decodeAdventure(saved) {
+  if (saved?.version !== saveVersion || saved.mapId !== worldMapId || saved.turn !== 'hero'
+    || !['explore', 'battle', 'lost', 'drawn'].includes(saved.mode)
+    || !Array.isArray(saved.party) || !saved.boards || typeof saved.boards !== 'object'
+    || typeof saved.hero?.facing !== 'string' || !Object.hasOwn(heroFrames, saved.hero.facing)) return null;
+
+  const {dungeon} = saved;
+  if (!dungeon || typeof dungeon.sealed !== 'boolean' || typeof dungeon.entered !== 'boolean'
+    || !['hidden', 'closed', 'open'].includes(dungeon.chest)
+    || (dungeon.sealed && (!dungeon.entered || dungeon.chest !== 'hidden'))
+    || (dungeon.chest !== 'hidden' && !dungeon.entered)) return null;
+
+  const boards = createEncounterBoards();
+  const current = boards.get(saved.boardId);
+  if (!current || Object.keys(saved.boards).length !== boards.size
+    || (dungeon.sealed && saved.boardId !== boardKey(stoneRoom))) return null;
+  const terrain = {...dungeon, hasParty: saved.party.length + 1 >= dungeonPartySize};
+  const occupied = new Set();
+  const player = decodePosition(saved.hero, current.origin, terrain, occupied);
+  if (!player) return null;
+  player.facing = saved.hero.facing;
+
+  const allies = [];
+  for (const record of saved.party) {
+    const ally = decodeCreature(record, current.origin, terrain, occupied);
+    if (!ally?.kind.alliedLetter || typeof record.exhausted !== 'boolean'
+      || typeof record.recruitedInDungeon !== 'boolean' || (record.exhausted && ally.position)) return null;
+    allies.push({...ally, exhausted: record.exhausted, recruitedInDungeon: record.recruitedInDungeon});
+  }
+
+  for (const [id, board] of boards) {
+    const record = saved.boards[id];
+    if (!record || typeof record.introCaptured !== 'boolean' || (record.introCaptured && !board.afterCapture)) return null;
+    if (record.introCaptured) {
+      board.config = board.afterCapture;
+      board.afterCapture = null;
+    }
+    const fixed = board.config === fixedEncounters;
+    if (record.population === null) {
+      if (fixed || record.introCaptured || board === current || record.remainingMs !== null) return null;
+    } else {
+      if (!Array.isArray(record.population) || (board.afterCapture && !record.population.length)) return null;
+      const boardOccupied = board === current ? occupied : new Set();
+      board.population = [];
+      for (const spawn of record.population) {
+        const unit = decodeCreature(spawn, board.origin, terrain, boardOccupied);
+        if (!unit || (fixed && !unit.position)) return null;
+        board.population.push(unit);
+      }
+    }
+    if (record.remainingMs !== null) {
+      if (fixed || board === current || !Number.isFinite(record.remainingMs) || record.remainingMs < 0) return null;
+      // Restored active time starts at zero. A zero remainder expires on the next visit.
+      board.leftAt = record.remainingMs - board.config.regenerationMs;
+    }
+  }
+
+  const hostiles = current.population.filter(unit => unit.position);
+  if (saved.mode === 'battle' && !hostiles.length) return null;
+  return {player, allies, boards, hostiles, dungeon, mode: saved.mode, turn: saved.turn};
+}
+
+function restoreAdventure(adventure) {
+  resetTurn();
+  hero = adventure.player;
+  party = adventure.allies;
+  encounterBoards = adventure.boards;
+  enemies = adventure.hostiles;
+  mode = adventure.mode;
+  turn = adventure.turn;
+  stoneRoomSealed = adventure.dungeon.sealed;
+  enteredStoneRoom = adventure.dungeon.entered;
+  trophyChest = adventure.dungeon.chest;
+  encounterElapsed = 0;
+  encounterClockStarted = document.hidden ? null : performance.now();
+  partyMembers.replaceChildren(...party.map(createPartyButton));
+  if (mode === 'lost' || mode === 'drawn') {
+    narrate('Summoner', mode === 'lost' ? 'Checkmate. The Summoner has no legal escape.'
+      : 'Stalemate. There is no legal move.');
+  }
+  // Fairy-Stockfish receives the full restored position on the next enemy turn.
+  updateStatus();
+  animate();
+}
+
 function enemyAt(square) {
   return enemies.find(unit => occupies(unit.position, square));
 }
@@ -1463,6 +1642,7 @@ function clearNarration() {
 
 function updateStatus() {
   restartDungeonButton.hidden = !onBoard(hero, stoneRoom);
+  if (optionsMenu.open) updateSaveAvailability();
   const requiredMonsters = dungeonPartySize - 1;
   const progress = `Monsters ${Math.min(party.length, requiredMonsters)}/${requiredMonsters}`;
   if (questStatus.textContent !== progress) questStatus.textContent = progress;
@@ -1480,6 +1660,8 @@ function updateStatus() {
 
 function resetTurn() {
   stopDpadHold();
+  if (frameId != null) cancelAnimationFrame(frameId);
+  frameId = null;
   gameNumber++;
   illegalMoveUntil = 0;
   illegalMoveShake?.cancel();
@@ -1488,6 +1670,7 @@ function resetTurn() {
   turn = 'hero';
   inspectedUnit = null;
   enemyTracking = null;
+  boardPointer = null;
   clearNarration();
 }
 
@@ -1653,19 +1836,23 @@ function clearEncounter() {
   return opensGate;
 }
 
+function createPartyButton(ally) {
+  const button = partyMemberTemplate.content.firstElementChild.cloneNode(true);
+  button.querySelector('.party-name').textContent = ally.kind.name;
+  sprite(button.querySelector('canvas').getContext('2d'), ally.kind.art, ally.kind.palette, 0, 0);
+  ally.button = button;
+  button.addEventListener('click', () => selectAlly(ally));
+  return button;
+}
+
 function recruitEnemy(ally) {
   removeEncounterCreatures(encounterBoardAt(ally.position), [ally]);
   enemies = enemies.filter(unit => unit !== ally);
   if (enemyTracking === ally) enemyTracking = null;
   ally.recruitedInDungeon = onBoard(ally.position, stoneRoom);
   ally.position = null;
-  const button = partyMemberTemplate.content.firstElementChild.cloneNode(true);
-  button.querySelector('.party-name').textContent = ally.kind.name;
-  sprite(button.querySelector('canvas').getContext('2d'), ally.kind.art, ally.kind.palette, 0, 0);
-  ally.button = button;
-  button.addEventListener('click', () => selectAlly(ally));
   party.push(ally);
-  partyMembers.append(button);
+  partyMembers.append(createPartyButton(ally));
   const opensGate = enemies.length === 0 && clearEncounter();
   const detail = opensGate ? ' The gate opened and a chest appeared at the north wall.'
     : !enteredStoneRoom && party.length === dungeonPartySize - 1 ? ' The east dungeon is now open.'
@@ -1870,12 +2057,16 @@ function draw(time) {
   if (king && !enemyKingSafeAt(king.position)) drawCheckMark(king.position, origin, time);
 }
 
+function movementEndsAt() {
+  return Math.max(hero.started, ...enemies.map(unit => unit.position.started),
+    ...party.map(ally => ally.position?.started ?? 0)) + motionMs;
+}
+
 function renderFrame(time) {
   frameId = null;
   draw(time);
-  const endsAt = Math.max(hero.started, ...enemies.map(unit => unit.position.started),
-    ...party.map(ally => ally.position?.started ?? 0)) + motionMs;
-  if (time < Math.max(endsAt, illegalMoveUntil)) animate();
+  if (optionsMenu.open) updateSaveAvailability();
+  if (time < Math.max(movementEndsAt(), illegalMoveUntil)) animate();
 }
 
 function animate() {
@@ -2235,14 +2426,108 @@ document.addEventListener('visibilitychange', () => {
     encounterClockStarted = performance.now();
   }
 });
+
+const adventureSaveKey = 'shogimon.adventure';
+
+function readSavedAdventure() {
+  let raw;
+  try {
+    raw = localStorage.getItem(adventureSaveKey);
+  } catch {
+    return {error: 'Saved games are unavailable in this browser session.'};
+  }
+  if (raw === null) return {error: 'No saved game yet.'};
+
+  let data;
+  try {
+    data = JSON.parse(raw);
+  } catch {
+    return {error: 'This saved game is unreadable. Save Game will replace it.'};
+  }
+  if (Number.isInteger(data?.version) && data.version !== saveVersion) {
+    return {error: 'This saved game uses an unsupported version. Save Game will replace it.'};
+  }
+  const adventure = decodeAdventure(data);
+  return adventure ? {adventure} : {error: 'This saved game is invalid. Save Game will replace it.'};
+}
+
+function showSaveStatus(message = '') {
+  saveStatus.hidden = !message;
+  saveStatus.textContent = message;
+}
+
+function updateSaveAvailability() {
+  const stable = turn === 'hero' && performance.now() >= movementEndsAt();
+  saveGameButton.disabled = !stable;
+  saveBusy.hidden = stable || !adventureConfirmation.hidden;
+  return stable;
+}
+
+let pendingAdventureChange;
+
+function askAdventureConfirmation(button, question, commit) {
+  pendingAdventureChange = {button, commit};
+  adventureQuestion.textContent = question;
+  confirmAdventure.textContent = button.textContent;
+  optionsActions.hidden = true;
+  adventureConfirmation.hidden = false;
+  saveBusy.hidden = true;
+  cancelAdventure.focus();
+}
+
+function dismissAdventureConfirmation() {
+  const proposal = pendingAdventureChange;
+  pendingAdventureChange = null;
+  optionsActions.hidden = false;
+  adventureConfirmation.hidden = true;
+  return proposal;
+}
+
 document.querySelector('#menuToggle').addEventListener('click', () => {
   stopDpadHold();
+  const {adventure, error} = readSavedAdventure();
+  loadGameButton.disabled = !adventure;
+  showSaveStatus(error);
+  updateSaveAvailability();
   optionsMenu.showModal();
 });
 document.querySelector('#closeMenu').addEventListener('click', () => optionsMenu.close());
-document.querySelector('#restart').addEventListener('click', () => {
-  optionsMenu.close();
-  restart();
+optionsMenu.addEventListener('close', dismissAdventureConfirmation);
+cancelAdventure.addEventListener('click', () => {
+  const proposal = dismissAdventureConfirmation();
+  updateSaveAvailability();
+  proposal?.button.focus();
+});
+confirmAdventure.addEventListener('click', () => dismissAdventureConfirmation()?.commit());
+newGameButton.addEventListener('click', () => {
+  askAdventureConfirmation(newGameButton, 'Start a new adventure and discard your current progress? Your saved game will still be available.', () => {
+    optionsMenu.close();
+    restart();
+  });
+});
+saveGameButton.addEventListener('click', () => {
+  if (!updateSaveAvailability()) return;
+  try {
+    localStorage.setItem(adventureSaveKey, JSON.stringify(snapshotAdventure()));
+  } catch {
+    showSaveStatus('Could not save the game in this browser session.');
+    return;
+  }
+  loadGameButton.disabled = false;
+  showSaveStatus('Game saved.');
+});
+loadGameButton.addEventListener('click', () => {
+  askAdventureConfirmation(loadGameButton, 'Load your saved game and replace the current adventure?', () => {
+    const {adventure, error} = readSavedAdventure();
+    if (!adventure) {
+      loadGameButton.disabled = true;
+      showSaveStatus(error);
+      updateSaveAvailability();
+      return;
+    }
+    optionsMenu.close();
+    restoreAdventure(adventure);
+  });
 });
 restartDungeonButton.addEventListener('click', () => {
   optionsMenu.close();
