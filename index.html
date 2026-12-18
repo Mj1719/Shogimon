@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#102723">
 <title>Shogimon — Wild Plains</title>
 <style>
@@ -18,271 +18,418 @@
   --red: #ffa494;
 }
 * { box-sizing: border-box; }
+[hidden] { display: none !important; }
+html, body { width: 100%; height: 100%; margin: 0; overflow: hidden; overscroll-behavior: none; }
 body {
-  margin: 0;
-  min-height: 100svh;
-  background: radial-gradient(ellipse at 50% 6%, #265247, transparent 65%), var(--background);
+  background: radial-gradient(ellipse at 50% 6%, #265247, transparent 68%), var(--background);
   color: var(--ink);
-  font: 15px/1.45 system-ui, sans-serif;
-}
-button { font: inherit; }
-.shell { width: min(1160px, 100%); margin: 0 auto; padding: 26px 24px 20px; }
-header { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding-bottom: 15px; }
-.header-actions { display: flex; align-items: center; justify-content: flex-end; flex-wrap: wrap; gap: 8px; }
-h1 { margin: 0; font: 700 clamp(28px, 5vw, 47px)/1 Georgia, serif; letter-spacing: -.045em; }
-.location { margin: 5px 0 0; color: var(--gold); font-size: 12px; letter-spacing: .13em; text-transform: uppercase; }
-.layout { display: grid; grid-template-columns: minmax(140px, .88fr) minmax(0, 4fr) minmax(168px, 1.1fr); gap: 13px; align-items: start; }
-.side { background: var(--panel); border: 1px solid var(--line); padding: 12px; box-shadow: inset 0 0 0 2px #142a26; }
-h2 { color: var(--gold); font: 700 11px/1.2 ui-monospace, monospace; letter-spacing: .1em; text-transform: uppercase; margin: 0 0 9px; }
-.member { display: flex; align-items: center; gap: 7px; margin: 0 0 9px; }
-.member:last-child { margin-bottom: 0; }
-.member canvas { flex: none; width: 32px; height: 32px; image-rendering: pixelated; background: #102725; border: 1px solid var(--line); }
-.member strong { display: block; font-size: 12px; color: var(--blue); }
-.member small { display: block; color: var(--muted); font-size: 11px; }
-.party-action { width: 100%; padding: 5px; text-align: left; }
-.party-action[aria-pressed="true"] { border-color: var(--blue); }
-.party-action:disabled { opacity: .62; cursor: default; }
-.quest { margin-top: 12px; padding-top: 9px; border-top: 1px solid var(--line); }
-.quest h2 { margin-bottom: 4px; }
-#questStatus { margin: 0; color: var(--ink); font-size: 11px; }
-.frame {
-  grid-column: 2;
-  position: relative;
-  min-width: 0;
-  margin: 0;
-  padding: 4px;
-  background: #102725;
-  border: 1px solid #d0a759;
-  box-shadow: 0 0 0 2px #10211e, 0 8px 26px #09191698;
-}
-#world {
-  display: block;
-  width: 100%;
-  aspect-ratio: 5 / 4;
-  image-rendering: pixelated;
-  background: #a3c95d;
-  outline-offset: -3px;
-  touch-action: manipulation;
-  cursor: crosshair;
-}
-.screen-status {
-  padding: 4px 7px;
-  color: #f7e9c4;
-  background: #122923ed;
-  border: 1px solid #bf9d5c;
-  font: 700 10px/1 ui-monospace, monospace;
-  letter-spacing: .08em;
-  text-transform: uppercase;
-  white-space: nowrap;
-}
-#screenStatus[data-mode="battle"] { color: #ffd8bc; border-color: #d48e72; }
-.right { display: grid; gap: 10px; }
-.portrait-wrap {
-  display: grid;
-  place-items: center;
-  width: 100%;
-  padding: 5px 0;
-  border: 1px solid var(--line);
-  background: radial-gradient(ellipse, #546345, #1e3931 72%);
-}
-.portrait-wrap[aria-pressed="true"] { border-color: var(--red); }
-.portrait-wrap[hidden] { display: none; }
-.portrait-wrap:disabled { cursor: default; background: var(--panel); border-color: var(--line); }
-.portrait-wrap:disabled .move-label { display: none; }
-.move-label { color: var(--muted); font-size: 10px; }
-#portrait { display: block; width: 70px; aspect-ratio: 1; image-rendering: pixelated; }
-.name { margin: 7px 0 1px; font: 700 19px/1.15 Georgia, serif; }
-#encounterStatus { color: var(--red); font-size: 12px; }
-.enemy-choices { display: flex; flex-wrap: wrap; gap: 4px; margin-bottom: 7px; }
-.enemy-choices[hidden] { display: none; }
-.enemy-choices button { font-size: 10px; padding: 4px; }
-.enemy-choices button[aria-pressed="true"] { border-color: var(--red); }
-#engineStatus { margin: 6px 0 0; color: var(--muted); font-size: 10px; }
-.keys { margin: 0; color: var(--muted); font-size: 11px; line-height: 1.4; }
-.dpad {
-  display: grid;
-  grid-template-columns: repeat(3, minmax(0, 38px));
-  grid-template-areas: "nw n ne" "w . e" "sw s se";
-  justify-content: center;
-  gap: 3px;
-  touch-action: none;
-  -webkit-user-select: none;
-  user-select: none;
-  -webkit-touch-callout: none;
+  font: 14px/1.3 system-ui, sans-serif;
+  -webkit-text-size-adjust: 100%;
+  text-size-adjust: 100%;
 }
 button {
   color: var(--ink);
   background: #29483b;
   border: 1px solid #648469;
-  border-radius: 3px;
-  cursor: pointer;
+  border-radius: 4px;
+  padding: 0;
+  font: inherit;
   touch-action: manipulation;
+  cursor: pointer;
 }
-button:hover { background: #37604b; border-color: var(--gold); }
-button:active { background: #675438; }
-button:focus-visible, canvas:focus-visible { outline: 2px solid #ffe19c; }
-.dpad button { height: 34px; padding: 0; font-size: 18px; line-height: 1; touch-action: none; }
-.northwest { grid-area: nw; }
-.north { grid-area: n; }
-.northeast { grid-area: ne; }
-.west { grid-area: w; }
-.east { grid-area: e; }
-.southwest { grid-area: sw; }
-.south { grid-area: s; }
-.southeast { grid-area: se; }
-.header-actions button { padding: 6px 10px; font-size: 12px; white-space: nowrap; }
-.dialogue {
-  display: flex;
-  align-items: baseline;
-  gap: 12px;
-  min-height: 53px;
-  margin: 12px 0 0;
-  padding: 10px 12px;
-  background: var(--panel);
+button:hover:not(:disabled) { background: #37604b; border-color: var(--gold); }
+button:active:not(:disabled) { background: #675438; }
+button:disabled { cursor: default; }
+button:focus-visible, canvas:focus-visible, input:focus-visible { outline: 2px solid #ffe19c; outline-offset: -2px; }
+.shell {
+  position: fixed;
+  inset: 0;
+  width: 100%;
+  height: 100vh;
+  height: 100dvh;
+  padding: max(5px, env(safe-area-inset-top)) max(5px, env(safe-area-inset-right))
+    max(5px, env(safe-area-inset-bottom)) max(5px, env(safe-area-inset-left));
+}
+.stage {
+  width: 100%;
+  height: 100%;
+  container-type: size;
+  display: grid;
+  grid-template: minmax(0, 1fr) / minmax(0, 1fr);
+  place-items: center;
+}
+.console {
+  --gap: clamp(4px, 1.5cqh, 12px);
+  --rail: clamp(84px, 21cqw, 245px);
+  --board-width: min(calc(100cqh * 10 / 9), calc(100cqw - 2 * var(--rail) - 2 * var(--gap)));
+  --ui-font: clamp(10px, 3.5cqh, 15px);
+  display: grid;
+  grid-template-areas: "navigation viewport interaction";
+  grid-template-columns: minmax(0, 1fr) var(--board-width) minmax(0, 1fr);
+  grid-template-rows: minmax(0, 1fr);
+  align-items: center;
+  gap: var(--gap);
+  width: min(100%, calc(var(--board-width) + 640px + 2 * var(--gap)));
+  height: 100%;
+  min-width: 0;
+  min-height: 0;
+  font-size: var(--ui-font);
+}
+.console[data-mirrored="true"] { grid-template-areas: "interaction viewport navigation"; }
+.module {
+  min-width: 0;
+  min-height: 0;
+  height: 100%;
+  display: grid;
+  grid-template-rows: minmax(0, 1fr) auto;
+  gap: var(--gap);
+  padding: var(--gap);
+  background: #1b342ed9;
   border: 1px solid var(--line);
+  border-radius: 6px;
 }
-#speaker { color: var(--gold); font: 700 11px/1.3 ui-monospace, monospace; text-transform: uppercase; letter-spacing: .08em; white-space: nowrap; }
-#message { margin: 0; font-size: 13px; }
-@media (max-width: 760px), (pointer: coarse), (orientation: landscape) and (max-height: 600px) {
-  .shell {
-    overflow-anchor: none;
-    -webkit-text-size-adjust: 100%;
-    text-size-adjust: 100%;
-  }
-  #engineStatus, #message {
-    min-inline-size: 0;
-    overflow-y: auto;
-    overflow-wrap: anywhere;
-  }
-  #engineStatus { block-size: 3em; }
-  .dialogue {
+.navigation { grid-area: navigation; }
+.interaction { grid-area: interaction; }
+.viewport {
+  grid-area: viewport;
+  width: 100%;
+  aspect-ratio: 10 / 9;
+  display: grid;
+  grid-template-rows: minmax(0, 8fr) minmax(0, 1fr);
+  background: #142a24;
+  outline: 1px solid #bf9d5c;
+  box-shadow: 0 0 0 2px #10211e;
+}
+.frame { position: relative; min-width: 0; min-height: 0; margin: 0; }
+#world {
+  display: block;
+  width: 100%;
+  height: 100%;
+  image-rendering: pixelated;
+  background: #a3c95d;
+  touch-action: manipulation;
+  cursor: crosshair;
+}
+.party-strip {
+  --party-cell: calc(var(--board-width) / 10);
+  --sprite-overhang: calc(var(--party-cell) / 8);
+  display: grid;
+  grid-template-columns: var(--party-cell) minmax(0, 1fr);
+  min-height: 0;
+  background: linear-gradient(to right, transparent calc(100% - 1px), #365247 0) 0 / 10% 100%,
+    #1b342c;
+  box-shadow: inset 0 1px #bf9d5c;
+}
+#partyMembers {
+  display: flex;
+  min-width: 0;
+  min-height: 0;
+  margin-top: calc(-1 * var(--sprite-overhang));
+  padding-top: var(--sprite-overhang);
+  overflow: auto hidden;
+  scrollbar-width: none;
+  scroll-snap-type: x mandatory;
+  overscroll-behavior-inline: contain;
+  pointer-events: none;
+}
+#partyMembers::-webkit-scrollbar { display: none; }
+.party-action {
+  position: relative;
+  flex: 0 0 var(--party-cell);
+  width: var(--party-cell);
+  min-height: 0;
+  background: transparent;
+  border: 0;
+  border-radius: 0;
+  scroll-snap-align: start;
+  pointer-events: auto;
+}
+.party-action canvas {
+  position: absolute;
+  left: 0;
+  bottom: 0;
+  width: calc(var(--party-cell) + var(--sprite-overhang));
+  height: auto;
+  image-rendering: pixelated;
+  pointer-events: none;
+}
+.party-action:hover:not(:disabled) { background: #29483b; }
+.party-action[data-exhausted="true"] canvas { opacity: .62; }
+.party-action[data-inspected="true"] { box-shadow: inset 0 0 0 1px var(--gold); }
+.party-action[aria-pressed="true"] { background: #274957; box-shadow: inset 0 -2px var(--blue); }
+.nav-info {
+  min-height: 0;
+  display: grid;
+  grid-template-rows: auto minmax(0, 1fr);
+  gap: var(--gap);
+  overflow: hidden;
+}
+.nav-head { display: flex; align-items: center; gap: var(--gap); }
+#menuToggle { flex: none; min-height: clamp(28px, 10cqh, 48px); padding: 0 .65em; }
+.module h2 {
+  margin: 0;
+  color: var(--gold);
+  font: 700 .86em/1.12 ui-monospace, monospace;
+  letter-spacing: .04em;
+  text-transform: uppercase;
+}
+.screen-status {
+  min-width: 0;
+  overflow: hidden;
+  padding: .26em .44em;
+  color: var(--ink);
+  border: 1px solid var(--line);
+  background: #142b24;
+  font: 700 .88em/1.08 ui-monospace, monospace;
+}
+#screenStatus[data-mode="battle"] { color: #ffd8bc; border-color: #d48e72; }
+.dpad {
+  --pad-gap: clamp(2px, .8cqh, 5px);
+  width: min(100%, calc(3 * clamp(29px, 13cqh, 66px) + 2 * var(--pad-gap)));
+  aspect-ratio: 1;
+  justify-self: center;
+  display: grid;
+  grid-template-areas: "nw n ne" "w . e" "sw s se";
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  grid-template-rows: repeat(3, minmax(0, 1fr));
+  gap: var(--pad-gap);
+  touch-action: none;
+  -webkit-user-select: none;
+  user-select: none;
+  -webkit-touch-callout: none;
+}
+.dpad button { display: grid; place-items: center; touch-action: none; }
+.dpad button::before {
+  content: '';
+  width: 40%;
+  aspect-ratio: 1;
+  background: currentColor;
+  clip-path: polygon(50% 0,100% 51%,76% 51%,61% 34%,61% 100%,39% 100%,39% 34%,24% 51%,0 51%);
+  transform: rotate(var(--direction, 0deg));
+}
+.northwest { grid-area: nw; --direction: -45deg; }
+.north { grid-area: n; }
+.northeast { grid-area: ne; --direction: 45deg; }
+.west { grid-area: w; --direction: -90deg; }
+.east { grid-area: e; --direction: 90deg; }
+.southwest { grid-area: sw; --direction: 225deg; }
+.south { grid-area: s; --direction: 180deg; }
+.southeast { grid-area: se; --direction: 135deg; }
+.interaction-info {
+  --roster-row: clamp(19px, 7.4cqh, 34px);
+  --roster-gap: clamp(1px, .5cqh, 3px);
+  min-height: 0;
+  display: grid;
+  grid-template-rows: calc(5 * var(--roster-row) + 4 * var(--roster-gap)) minmax(0, 1fr);
+  gap: var(--gap);
+}
+.encounter {
+  min-height: 0;
+  display: grid;
+  grid-template-rows: var(--roster-row) minmax(0, 1fr);
+  gap: var(--roster-gap);
+}
+.encounter-head { display: flex; }
+#trackAll {
+  flex: 1;
+  min-width: 0;
+  padding: 0 .42em;
+  text-align: left;
+  color: var(--gold);
+}
+#enemyChoices {
+  min-height: 0;
+  display: grid;
+  gap: var(--roster-gap);
+  grid-auto-rows: var(--roster-row);
+  align-content: start;
+  overflow: hidden auto;
+  scrollbar-width: thin;
+}
+.inspect-unit {
+  min-width: 0;
+  padding: 0 .32em;
+  text-align: left;
+  line-height: 1.05;
+  overflow-wrap: anywhere;
+  overflow: hidden;
+}
+.inspect-unit[aria-pressed="true"], #trackAll[aria-pressed="true"] {
+  color: #ffb5a7;
+  background: #543240;
+  border-color: #e08d80;
+}
+.inspect-unit[data-inspected="true"] { border-color: var(--gold); }
+#emptyEncounter { margin: .35em 0; color: var(--muted); }
+#enemyChoices, #emptyEncounter { grid-area: 2 / 1; }
+.inspector {
+  display: grid;
+  grid-template-rows: 1.2em minmax(0, 1fr) 2.2em;
+  align-self: start;
+  height: min(100%, calc(3.4em + 106px));
+  min-height: 0;
+  padding: .35em 0;
+  border-block: 1px solid var(--line);
+}
+#encounterName { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; text-transform: none; }
+.inspect-art { min-height: 0; display: flex; align-items: center; justify-content: flex-start; gap: 6%; }
+.inspect-art canvas {
+  display: block;
+  width: min(46%, 94px);
+  aspect-ratio: 1;
+  max-height: 100%;
+  object-fit: contain;
+  image-rendering: pixelated;
+}
+#portrait { background: radial-gradient(ellipse, #49634a, #20382e 70%); }
+#encounterStatus { font-size: .88em; line-height: 1.18; color: var(--muted); overflow: auto; }
+.dialogue {
+  min-height: 0;
+  display: grid;
+  grid-template-rows: auto minmax(0, auto) auto;
+  align-content: start;
+  gap: .35em;
+  padding-top: .35em;
+  border-top: 1px solid var(--line);
+  line-height: 1.2;
+}
+#speaker { color: var(--gold); font: 700 .8em/1.1 ui-monospace, monospace; text-transform: uppercase; }
+#message { margin: 0; overflow: auto; font-size: .9em; overflow-wrap: anywhere; }
+#questStatus { margin: .3em 0 0; color: var(--muted); font-size: .9em; }
+.action-controls {
+  display: flex;
+  justify-content: center;
+  align-items: flex-end;
+  gap: clamp(3px, 2cqh, 18px);
+}
+.action-controls button {
+  width: min(43%, clamp(32px, 15cqh, 72px));
+  aspect-ratio: 1;
+  border-radius: 50%;
+  color: #c9b58e;
+  background: #3e3930;
+  border-color: #746854;
+  font-weight: 750;
+  font-size: clamp(15px, 6cqh, 28px);
+}
+.action-controls button:first-child { margin-top: clamp(3px, 2cqh, 15px); }
+.action-controls button:last-child { margin-bottom: clamp(3px, 2cqh, 15px); }
+#optionsMenu {
+  width: min(94vw, 360px);
+  max-height: 90dvh;
+  padding: 15px;
+  border: 1px solid #bf9d5c;
+  border-radius: 6px;
+  color: var(--ink);
+  background: #1b342e;
+  overflow: auto;
+}
+#optionsMenu::backdrop { background: #081410ac; }
+#optionsMenu h2 { margin: 0 0 8px; color: var(--gold); font-size: 18px; }
+#optionsMenu label { display: flex; align-items: center; gap: 8px; min-height: 36px; }
+#optionsMenu input { accent-color: var(--gold); }
+#optionsMenu details { padding: 8px 0; color: var(--muted); }
+#optionsMenu summary { cursor: pointer; }
+#engineStatus { margin: 5px 0 0; font: 11px/1.25 ui-monospace, monospace; }
+.menu-actions { display: flex; flex-wrap: wrap; gap: 6px; }
+.menu-actions button { min-height: 36px; padding: 0 10px; }
+.rotate-notice { display: none; }
+@media (orientation: portrait) {
+  .shell, #optionsMenu { display: none; }
+  .rotate-notice {
     display: grid;
-    grid-template-rows: auto minmax(0, 1fr);
-    align-items: start;
-    block-size: 92px;
-    min-block-size: 0;
-    padding: 8px 10px;
-    gap: 4px;
+    height: 100vh;
+    height: 100dvh;
+    padding: max(16px, env(safe-area-inset-top)) max(16px, env(safe-area-inset-right))
+      max(16px, env(safe-area-inset-bottom)) max(16px, env(safe-area-inset-left));
+    align-content: center;
+    text-align: center;
   }
-  #message { max-block-size: 100%; line-height: 1.35; }
-}
-@media (max-width: 760px) {
-  .shell { padding: 15px 12px; }
-  .layout { grid-template-columns: 110px minmax(0, 1fr) 127px; gap: 8px; }
-  .side { padding: 8px; }
-  .member strong, .member small { font-size: 10px; }
-  .member canvas { width: 23px; height: 23px; }
-  .name { font-size: 16px; }
-}
-@media (orientation: landscape) and (max-height: 600px) {
-  .shell {
-    --board-column: min(55vw, calc((100svh - 85px) * 1.25));
-    width: min(100%, calc(253px + var(--board-column)));
-    padding: 4px 8px;
-  }
-  header { padding-bottom: 5px; }
-  h1 { font-size: 23px; }
-  .location { display: none; }
-  .layout { grid-template-columns: 102px minmax(0, var(--board-column)) 121px; gap: 7px; }
-  .side { padding: 6px; }
-  .right { gap: 6px; }
-  #portrait { width: 46px; }
-  .dpad button { height: 30px; }
-  .dialogue {
-    grid-template: minmax(0, 1fr) / 6.5rem minmax(0, 1fr);
-    block-size: 44px;
-    padding: 5px 8px;
-    margin-top: 5px;
-    gap: 8px;
-  }
-  #message { font-size: 11px; }
-  .keys { display: none; }
-}
-@media (orientation: portrait) and (max-width: 590px), (max-width: 410px) {
-  .shell { width: 100%; }
-  header > div:first-child { min-width: 0; }
-  h1 { font-size: clamp(23px, 7vw, 28px); }
-  .location { block-size: 2.9em; font-size: 11px; letter-spacing: .08em; }
-  .header-actions {
-    display: grid;
-    grid-template-columns: repeat(2, max-content);
-    justify-items: end;
-    gap: 4px;
-  }
-  .header-actions .screen-status { grid-area: 1 / 1 / 2 / -1; }
-  #restartDungeon { grid-area: 2 / 1; }
-  #restart { grid-area: 2 / 2; }
-  .header-actions button { padding-inline: 6px; }
-  .layout { grid-template-columns: minmax(0, 1fr) minmax(125px, .85fr); }
-  .frame { grid-area: 1 / 1 / 2 / -1; }
-  .party { grid-area: 2 / 1; }
-  .right { grid-area: 2 / 2; }
-  #portrait { width: 48px; }
-  .right { gap: 5px; }
-  .portrait-wrap { padding: 1px; }
-  .keys { display: none; }
-  .dpad button { height: 38px; }
+  .rotate-notice strong { color: var(--gold); font: 700 34px/1 Georgia, serif; }
+  .rotate-notice p { margin: 12px 0 0; }
 }
 </style>
 </head>
 <body>
+<div class="rotate-notice"><strong>Shogimon</strong><p>Rotate your device to play.</p></div>
 <main class="shell">
-  <header>
-    <div><h1>Shogimon</h1><p class="location" id="location">Wild Plains</p></div>
-    <div class="header-actions">
-      <span class="screen-status" id="screenStatus">Explore</span>
-      <button id="restartDungeon" type="button" hidden>Restart dungeon</button>
-      <button id="restart" type="button">Restart demo</button>
-    </div>
-  </header>
-  <div class="layout">
-    <section class="side party" aria-label="Party">
-      <h2>Party</h2>
-      <div class="member"><canvas id="heroIcon" width="20" height="20" aria-hidden="true"></canvas><div><strong>Summoner</strong><small>King’s step</small></div></div>
-      <div id="partyMembers"></div>
-      <template id="partyMemberTemplate">
-        <button class="member party-action" type="button" aria-pressed="false"><canvas width="20" height="20" aria-hidden="true"></canvas><span><strong></strong><small></small></span></button>
-      </template>
-      <section class="quest" aria-labelledby="questTitle">
-        <h2 id="questTitle">East Dungeon</h2>
-        <p id="questStatus" role="status"></p>
-      </section>
-    </section>
-    <figure class="frame">
-      <canvas id="world" width="160" height="128" tabindex="0" aria-label="Game board. Use arrows or WASD to move the King. Q, E, Z and C step diagonally. To move an ally, select it and tap a highlighted square."></canvas>
-    </figure>
-    <aside class="right">
-      <section class="side" aria-label="Encounter">
-        <h2>Encounter</h2>
-        <div class="enemy-choices" id="enemyChoices" role="group" aria-label="Wild creatures" hidden></div>
-        <button class="portrait-wrap" id="enemyPreview" type="button" aria-label="Show creature moves" aria-pressed="false">
-          <canvas id="portrait" width="20" height="20" aria-hidden="true"></canvas>
-          <span class="move-label">Show moves</span>
-        </button>
-        <p class="name" id="encounterName"></p>
-        <div id="encounterStatus"></div>
-        <p id="engineStatus" role="status">Fairy-Stockfish · loading</p>
-      </section>
-      <section class="side" aria-label="Movement controls">
-        <div class="dpad">
-          <button class="northwest" data-dx="-1" data-dy="-1" type="button" aria-label="Move northwest">↖</button>
-          <button class="north" data-dx="0" data-dy="-1" type="button" aria-label="Move north">↑</button>
-          <button class="northeast" data-dx="1" data-dy="-1" type="button" aria-label="Move northeast">↗</button>
-          <button class="west" data-dx="-1" data-dy="0" type="button" aria-label="Move west">←</button>
-          <button class="east" data-dx="1" data-dy="0" type="button" aria-label="Move east">→</button>
-          <button class="southwest" data-dx="-1" data-dy="1" type="button" aria-label="Move southwest">↙</button>
-          <button class="south" data-dx="0" data-dy="1" type="button" aria-label="Move south">↓</button>
-          <button class="southeast" data-dx="1" data-dy="1" type="button" aria-label="Move southeast">↘</button>
+  <div class="stage">
+    <div class="console" id="game">
+      <aside class="module navigation" aria-label="Navigation">
+        <div class="nav-info">
+          <div class="nav-head">
+            <button id="menuToggle" type="button" aria-haspopup="dialog">Menu</button>
+            <span class="screen-status" id="screenStatus" role="status" hidden></span>
+          </div>
+          <section class="dialogue" aria-live="polite" aria-atomic="true">
+            <span id="speaker">Quest</span>
+            <p id="message">Capture 4 monsters, then enter the dungeon in the east.</p>
+            <p id="questStatus"></p>
+          </section>
+        </div>
+        <div class="dpad" aria-label="Movement controls" role="group">
+          <button class="northwest" data-dx="-1" data-dy="-1" type="button" aria-label="Move northwest"></button>
+          <button class="north" data-dx="0" data-dy="-1" type="button" aria-label="Move north"></button>
+          <button class="northeast" data-dx="1" data-dy="-1" type="button" aria-label="Move northeast"></button>
+          <button class="west" data-dx="-1" data-dy="0" type="button" aria-label="Move west"></button>
+          <button class="east" data-dx="1" data-dy="0" type="button" aria-label="Move east"></button>
+          <button class="southwest" data-dx="-1" data-dy="1" type="button" aria-label="Move southwest"></button>
+          <button class="south" data-dx="0" data-dy="1" type="button" aria-label="Move south"></button>
+          <button class="southeast" data-dx="1" data-dy="1" type="button" aria-label="Move southeast"></button>
+        </div>
+      </aside>
+      <section class="viewport" aria-label="Game viewport">
+        <figure class="frame">
+          <canvas id="world" width="160" height="128" tabindex="0" aria-label="Game board. Use arrows or WASD to move the Summoner. Q, E, Z and C step diagonally. To move an ally, select it and tap a highlighted square."></canvas>
+        </figure>
+        <div class="party-strip" role="group" aria-label="Party">
+          <button class="party-action" id="inspectSummoner" type="button" aria-label="Inspect Summoner">
+            <canvas id="heroIcon" width="18" height="18" aria-hidden="true"></canvas>
+          </button>
+          <div id="partyMembers"></div>
+          <template id="partyMemberTemplate">
+            <button class="party-action" type="button" aria-pressed="false">
+              <canvas width="18" height="18" aria-hidden="true"></canvas>
+            </button>
+          </template>
         </div>
       </section>
-      <p class="keys">Arrows / WASD to move. Use Q, E, Z, C for diagonals or tap an adjacent square.</p>
-    </aside>
+      <aside class="module interaction" aria-label="Interaction">
+        <div class="interaction-info">
+          <section class="encounter" aria-labelledby="encounterTitle">
+            <h2 class="encounter-head" id="encounterTitle">
+              <button id="trackAll" type="button" title="Track all enemy coverage" aria-pressed="false">Encounter - 0</button>
+            </h2>
+            <div id="enemyChoices" role="group" aria-label="Wild creatures"></div>
+            <p id="emptyEncounter" hidden>No wild creatures</p>
+          </section>
+          <section class="inspector" aria-label="Creature inspector">
+            <h2 id="encounterName"></h2>
+            <div class="inspect-art">
+              <canvas id="portrait" width="20" height="20" aria-hidden="true"></canvas>
+              <canvas id="moveDiagram" role="img" aria-label="Movement diagram"></canvas>
+            </div>
+            <div id="encounterStatus"></div>
+          </section>
+        </div>
+        <div class="action-controls" role="group" aria-label="Reserved action buttons">
+          <button type="button" disabled aria-label="B, reserved">B</button>
+          <button type="button" disabled aria-label="A, reserved">A</button>
+        </div>
+      </aside>
+    </div>
   </div>
-  <section class="dialogue" aria-live="polite" aria-atomic="true">
-    <span id="speaker">Quest</span>
-    <p id="message">Capture 4 monsters, then enter the dungeon in the east.</p>
-  </section>
 </main>
+<dialog id="optionsMenu" aria-labelledby="optionsTitle">
+  <h2 id="optionsTitle">Options</h2>
+  <label><input id="mirrorInterface" type="checkbox"> Mirror side controls</label>
+  <div class="menu-actions">
+    <button id="restartDungeon" type="button" hidden>Restart dungeon</button>
+    <button id="restart" type="button">Restart demo</button>
+    <button id="closeMenu" type="button">Close</button>
+  </div>
+  <details><summary>Engine diagnostics</summary><p id="engineStatus" role="status">Fairy-Stockfish · loading</p></details>
+</dialog>
 <!-- Fairy-Stockfish engine code is GPL-3.0-or-later. Corresponding source and license
      are included in shogimon-engine-source.zip. -->
 <script type="module" id="engineModule">
@@ -402,21 +549,27 @@ const dpadStepDelay = 120;
 const world = document.querySelector('#world');
 const context = world.getContext('2d');
 const boardFrame = world.closest('.frame');
-const locationLabel = document.querySelector('#location');
 const screenStatus = document.querySelector('#screenStatus');
 const speaker = document.querySelector('#speaker');
 const message = document.querySelector('#message');
 const encounterName = document.querySelector('#encounterName');
 const encounterStatus = document.querySelector('#encounterStatus');
 const enemyChoices = document.querySelector('#enemyChoices');
-const enemyPreview = document.querySelector('#enemyPreview');
+const emptyEncounter = document.querySelector('#emptyEncounter');
+const trackAll = document.querySelector('#trackAll');
 const portrait = document.querySelector('#portrait');
+const moveDiagram = document.querySelector('#moveDiagram');
+const inspectSummoner = document.querySelector('#inspectSummoner');
 const partyMembers = document.querySelector('#partyMembers');
 const partyMemberTemplate = document.querySelector('#partyMemberTemplate');
 const questStatus = document.querySelector('#questStatus');
 const restartDungeonButton = document.querySelector('#restartDungeon');
 const dpad = document.querySelector('.dpad');
 const engineStatus = document.querySelector('#engineStatus');
+const game = document.querySelector('#game');
+const optionsMenu = document.querySelector('#optionsMenu');
+const mirrorInterface = document.querySelector('#mirrorInterface');
+const portraitViewport = window.matchMedia('(orientation: portrait)');
 
 function embeddedWasmBytes() {
   return Uint8Array.from(atob(document.querySelector('#engineWasm').textContent), byte => byte.charCodeAt(0));
@@ -740,6 +893,9 @@ const royalKingKind = {
   name: 'King', art: royalKingArt, palette: royalKingPalette, detail: 'Royal · one square',
   moves: kingMoves, wildLetter: 'k', royal: true
 };
+const summonerInspection = {
+  kind: {name: 'Summoner', art: heroArt, palette: heroPalette, moves: kingMoves, detail: 'One square in any direction'}
+};
 
 const grasslandEncounters = {
   method: 'perSquare',
@@ -1011,9 +1167,11 @@ let enteredStoneRoom = false;
 let trophyChest = 'hidden';
 let boardPointer = null;
 let dpadHold = null;
-let previewPinned = false;
-let previewedEnemy = null;
+let inspectedUnit = null;
+let enemyTracking = null;
 let enemyChoiceUnits;
+let inspectorKind;
+let inspectorWild;
 
 function place(actor, target) {
   actor.from = {x: actor.x, y: actor.y};
@@ -1181,35 +1339,87 @@ function enemyAt(square) {
   return enemies.find(unit => occupies(unit.position, square));
 }
 
-function previewEnemy(unit) {
-  if (mode === 'lost') return;
-  previewedEnemy = unit;
-  previewPinned = true;
+function inspectCreature(unit) {
+  if (inspectedUnit === unit) return;
+  inspectedUnit = unit;
   updateStatus();
+}
+
+function toggleTracking(target) {
+  enemyTracking = enemyTracking === target ? null : target;
+  updateEnemyChoices();
   animate();
 }
 
-function updateEnemyChoices(shownEnemy) {
-  const showChoices = enemies.length > 1 && mode !== 'lost';
-  enemyChoices.hidden = !showChoices;
+function updateEnemyChoices() {
+  if (!enemies.length) enemyTracking = null;
+  enemyChoices.hidden = !enemies.length;
+  emptyEncounter.hidden = Boolean(enemies.length);
+  trackAll.disabled = !enemies.length;
+  const heading = 'Encounter - ' + enemies.length;
+  if (trackAll.textContent !== heading) trackAll.textContent = heading;
+  trackAll.setAttribute('aria-pressed', String(enemyTracking === 'all'));
   if (enemyChoiceUnits !== enemies) {
     enemyChoiceUnits = enemies;
     const buttons = enemies.map(unit => {
+      const sameKind = enemies.filter(other => other.kind === unit.kind);
+      const label = sameKind.length > 1 ? unit.kind.name + ' ' + (sameKind.indexOf(unit) + 1) : unit.kind.name;
       const button = document.createElement('button');
       button.type = 'button';
-      button.textContent = unit.kind.name;
-      button.addEventListener('click', () => previewEnemy(unit));
+      button.className = 'inspect-unit';
+      button.textContent = label;
+      button.title = 'Inspect and toggle coverage for ' + label;
+      button.addEventListener('click', () => {
+        inspectCreature(unit);
+        toggleTracking(unit);
+      });
       return button;
     });
     enemyChoices.replaceChildren(...buttons);
   }
   for (let index = 0; index < enemies.length; index++) {
-    enemyChoices.children[index].setAttribute('aria-pressed', String(enemies[index] === shownEnemy));
+    const button = enemyChoices.children[index];
+    button.dataset.inspected = String(enemies[index] === inspectedUnit);
+    button.setAttribute('aria-pressed', String(enemies[index] === enemyTracking));
+  }
+}
+
+function updateInspector() {
+  inspectedUnit ??= enemies[0] ?? summonerInspection;
+  const {kind} = inspectedUnit;
+  const wild = inspectedUnit !== summonerInspection && !party.includes(inspectedUnit);
+  if (inspectorKind === kind && inspectorWild === wild) return;
+  inspectorKind = kind;
+  inspectorWild = wild;
+  encounterName.textContent = kind.name;
+  encounterName.title = kind.name;
+  encounterStatus.textContent = kind.detail;
+  const portraitContext = portrait.getContext('2d');
+  portraitContext.clearRect(0, 0, portrait.width, portrait.height);
+  sprite(portraitContext, kind.art, kind.palette, 1, 1);
+
+  const offsets = wild ? kind.wildMoves ?? kind.moves : kind.moves;
+  const radius = Math.max(2, ...offsets.map(({x, y}) => Math.max(Math.abs(x), Math.abs(y))));
+  const size = radius * 2 + 1;
+  const cell = 6;
+  moveDiagram.width = moveDiagram.height = size * cell;
+  moveDiagram.setAttribute('aria-label', kind.name + ' movement diagram');
+  const diagram = moveDiagram.getContext('2d');
+  const destinations = new Set(offsets.map(boardKey));
+  for (let y = -radius; y <= radius; y++) {
+    for (let x = -radius; x <= radius; x++) {
+      const px = (x + radius) * cell;
+      const py = (y + radius) * cell;
+      fill(diagram, '#29483b', px, py, cell - 1, cell - 1);
+      if (!x && !y) fill(diagram, '#f2cd76', px + 1, py + 1, 3, 3);
+      else if (destinations.has(boardKey({x, y}))) fill(diagram, wild ? '#ffa494' : '#92dafb', px + 1, py + 1, 3, 3);
+    }
   }
 }
 
 function playerCanAct() {
-  return (mode === 'explore' || mode === 'battle') && turn === 'hero';
+  return !portraitViewport.matches && !optionsMenu.open
+    && (mode === 'explore' || mode === 'battle') && turn === 'hero';
 }
 
 function narrate(source, line) {
@@ -1219,41 +1429,23 @@ function narrate(source, line) {
 }
 
 function updateStatus() {
-  const enemy = previewedEnemy ?? enemies[0];
-  const enemyTurn = enemies.length === 1 ? enemies[0].kind.name + '’s move' : 'Enemies’ move';
-  const inDungeon = onBoard(hero, stoneRoom);
-  restartDungeonButton.hidden = !inDungeon;
-  locationLabel.textContent = inDungeon
-    ? stoneRoomSealed ? 'Stone Room · Gate locked' : 'Stone Room'
-    : 'Wild Plains';
+  restartDungeonButton.hidden = !onBoard(hero, stoneRoom);
+  screenStatus.hidden = mode === 'explore';
   screenStatus.dataset.mode = mode;
-  screenStatus.textContent = mode === 'battle' ? (turn === 'hero' ? (summonerInCheck() ? 'In check' : 'Your move') : enemyTurn)
-    : mode === 'lost' ? 'Checkmate' : mode === 'drawn' ? 'Stalemate' : 'Explore';
-  const objective = trophyChest === 'open' ? 'Trophy collected'
-    : trophyChest === 'closed' ? 'Open the chest'
-    : enteredStoneRoom ? 'Dungeon entered'
-    : hasDungeonParty() ? 'Enter the east dungeon'
-    : `Capture monsters (${party.length}/${dungeonPartySize - 1})`;
-  if (questStatus.textContent !== objective) questStatus.textContent = objective;
-  updateEnemyChoices(enemy);
-  encounterName.textContent = enemy ? enemy.kind.name : '';
-  encounterName.hidden = !enemy;
-  encounterStatus.textContent = enemy ? enemy.kind.detail : 'No wild creature here';
-  enemyPreview.hidden = !enemy;
-  enemyPreview.disabled = !enemy || mode === 'lost';
-  if (enemyPreview.disabled) previewPinned = false;
-  enemyPreview.setAttribute('aria-pressed', String(previewPinned));
-  if (enemy && portrait.dataset.kind !== enemy.kind.name) {
-    const ctx = portrait.getContext('2d');
-    ctx.clearRect(0, 0, portrait.width, portrait.height);
-    sprite(ctx, enemy.kind.art, enemy.kind.palette, 1, 1);
-    portrait.dataset.kind = enemy.kind.name;
-    enemyPreview.setAttribute('aria-label', 'Show ' + enemy.kind.name + ' moves');
-  }
+  screenStatus.textContent = mode === 'battle' ? (turn === 'hero' ? (summonerInCheck() ? 'In check' : 'Your move') : 'Enemy turn')
+    : mode === 'lost' ? 'Checkmate' : mode === 'drawn' ? 'Stalemate' : '';
+  const requiredMonsters = dungeonPartySize - 1;
+  const progress = `Monsters ${Math.min(party.length, requiredMonsters)}/${requiredMonsters}`;
+  if (questStatus.textContent !== progress) questStatus.textContent = progress;
+  updateInspector();
+  updateEnemyChoices();
+  inspectSummoner.dataset.inspected = String(inspectedUnit === summonerInspection);
   for (const ally of party) {
-    ally.button.disabled = !playerCanAct() || ally.exhausted;
+    ally.button.dataset.exhausted = String(Boolean(ally.exhausted));
+    ally.button.dataset.inspected = String(ally === inspectedUnit);
     ally.button.setAttribute('aria-pressed', String(ally === selectedAlly));
-    ally.note.textContent = ally.position ? 'On board' : ally.exhausted ? 'Recovering' : 'In reserve';
+    const status = ally.position ? 'On board' : ally.exhausted ? 'Recovering' : 'In reserve';
+    ally.button.setAttribute('aria-label', ally.kind.name + ', ' + status);
   }
 }
 
@@ -1266,8 +1458,8 @@ function resetTurn() {
   selectedAlly = null;
   mode = 'explore';
   turn = 'hero';
-  previewedEnemy = null;
-  previewPinned = false;
+  inspectedUnit = null;
+  enemyTracking = null;
 }
 
 function restart() {
@@ -1394,7 +1586,11 @@ function rejectMove(line) {
 }
 
 function selectAlly(ally) {
-  if (!playerCanAct() || ally.exhausted) return;
+  if (!playerCanAct() || ally.exhausted) {
+    inspectCreature(ally);
+    return;
+  }
+  inspectedUnit = ally;
   selectedAlly = selectedAlly === ally ? null : ally;
   if (selectedAlly) {
     const instruction = ally.position ? 'Choose a highlighted square to move.'
@@ -1403,6 +1599,14 @@ function selectAlly(ally) {
   } else {
     narrate('Summoner', 'King selected.');
   }
+  updateStatus();
+  animate();
+}
+
+function cancelAllySelection() {
+  if (!selectedAlly) return;
+  selectedAlly = null;
+  narrate('Summoner', 'King selected.');
   updateStatus();
   animate();
 }
@@ -1422,24 +1626,19 @@ function clearEncounter() {
 function recruitEnemy(ally) {
   removeEncounterCreatures(encounterBoardAt(ally.position), [ally]);
   enemies = enemies.filter(unit => unit !== ally);
-  if (previewedEnemy === ally) {
-    previewedEnemy = null;
-    previewPinned = false;
-  }
+  if (enemyTracking === ally) enemyTracking = null;
   ally.recruitedInDungeon = onBoard(ally.position, stoneRoom);
   ally.position = null;
   const button = partyMemberTemplate.content.firstElementChild.cloneNode(true);
-  button.querySelector('strong').textContent = ally.kind.name;
-  sprite(button.querySelector('canvas').getContext('2d'), ally.kind.art, ally.kind.palette, 1, 1);
+  sprite(button.querySelector('canvas').getContext('2d'), ally.kind.art, ally.kind.palette, 0, 0);
   ally.button = button;
-  ally.note = button.querySelector('small');
   button.addEventListener('click', () => selectAlly(ally));
   party.push(ally);
   partyMembers.append(button);
   const opensGate = enemies.length === 0 && clearEncounter();
   const detail = opensGate ? ' The gate opened and a chest appeared at the north wall.'
     : !enteredStoneRoom && party.length === dungeonPartySize - 1 ? ' The east dungeon is now open.'
-    : enemies.length ? '' : ' Select it in the party panel to deploy it.';
+    : enemies.length ? '' : ' Select it in the party row to deploy it.';
   narrate('Party', ally.kind.name + ' joined your party.' + detail);
 }
 
@@ -1471,6 +1670,18 @@ function hoveringEnemy(board, time) {
     return pointer.x >= position.x && pointer.x < position.x + tileSize
       && pointer.y >= position.y - 3 && pointer.y < position.y + tileSize;
   });
+}
+
+function enemyCoverage(units) {
+  const squares = new Set();
+  // Steps and leaps attack their destination even when a friendly unit
+  // occupies it. The terrain and board boundaries still limit coverage.
+  for (const unit of units) {
+    for (const square of legalMoves(unit.position, unit.kind.wildMoves ?? unit.kind.moves)) {
+      squares.add(boardKey(square));
+    }
+  }
+  return squares;
 }
 
 function markSquare(x, y, color) {
@@ -1551,8 +1762,8 @@ function draw(time) {
   const moves = selectedAlly ? allyDestinations(selectedAlly)
     : inBattle && turn === 'hero' ? legalMoves(hero, kingMoves)
       .filter(square => summonerMove(square)?.unsafe === false) : [];
-  const inspected = !enemyPreview.disabled && (hoveringEnemy(board, time) ?? (previewPinned ? previewedEnemy ?? enemies[0] : null));
-  const threats = inspected ? enemyDestinations(inspected) : [];
+  const tracked = enemyTracking ?? hoveringEnemy(board, time);
+  const threats = enemyCoverage(tracked === 'all' ? enemies : tracked ? [tracked] : []);
   for (let y = board.y; y < bottom; y++) {
     for (let x = board.x; x < right; x++) {
       const sx = (x - board.x) * tileSize;
@@ -1566,7 +1777,7 @@ function draw(time) {
         fill(context, '#1f372128', sx, sy, 16, 1);
         fill(context, '#1f372128', sx, sy, 1, 16);
       }
-      if (threats.some(move => move.x === x && move.y === y)) {
+      if (threats.has(boardKey({x, y}))) {
         fill(context, '#99245470', sx + 1, sy + 1, 14, 14);
         fill(context, '#822951', sx + 1, sy + 1, 14, 1);
         fill(context, '#822951', sx + 1, sy + 14, 14, 1);
@@ -1860,7 +2071,7 @@ function finishPlayerAction(position) {
       } else {
         removeEncounterCreatures(encounterBoardAt(hero), enemies);
         enemies = [];
-        previewedEnemy = null;
+        enemyTracking = null;
         const opened = clearEncounter();
         narrate('Summoner', opened ? 'Enemy King checkmated. The gate opened and a chest appeared at the north wall.'
           : 'Enemy King checkmated.');
@@ -1908,8 +2119,8 @@ function moveHero(dx, dy) {
       narrate('Party', 'Your allies returned to reserve as you crossed to the next board.');
     }
     mode = 'explore';
-    previewedEnemy = null;
-    previewPinned = false;
+    enemyTracking = null;
+    boardPointer = null;
     for (const ally of party) {
       ally.position = null;
       ally.exhausted = false;
@@ -1947,9 +2158,10 @@ const shortcuts = {
   q: [-1,-1], e: [1,-1], z: [-1,1], c: [1,1]
 };
 window.addEventListener('keydown', event => {
+  if (portraitViewport.matches || optionsMenu.open) return;
   if (event.altKey || event.ctrlKey || event.metaKey) return;
   if (event.key === 'Escape' && selectedAlly) {
-    selectAlly(selectedAlly);
+    cancelAllySelection();
     return;
   }
   const move = shortcuts[event.key.toLowerCase()];
@@ -1988,14 +2200,48 @@ document.addEventListener('visibilitychange', () => {
     encounterClockStarted = performance.now();
   }
 });
-document.querySelector('#restart').addEventListener('click', restart);
-restartDungeonButton.addEventListener('click', restartDungeon);
-enemyPreview.addEventListener('click', () => {
-  previewedEnemy ??= enemies[0];
-  previewPinned = !previewPinned;
-  enemyPreview.setAttribute('aria-pressed', String(previewPinned));
-  animate();
+document.querySelector('#menuToggle').addEventListener('click', () => {
+  stopDpadHold();
+  optionsMenu.showModal();
 });
+document.querySelector('#closeMenu').addEventListener('click', () => optionsMenu.close());
+document.querySelector('#restart').addEventListener('click', () => {
+  optionsMenu.close();
+  restart();
+});
+restartDungeonButton.addEventListener('click', () => {
+  optionsMenu.close();
+  restartDungeon();
+});
+portraitViewport.addEventListener('change', event => {
+  if (event.matches) {
+    stopDpadHold();
+    if (optionsMenu.open) optionsMenu.close();
+  }
+});
+const mirrorPreference = 'shogimon.mirrorInterface';
+try {
+  mirrorInterface.checked = localStorage.getItem(mirrorPreference) === 'true';
+} catch {
+  // Embedded previews can deny storage. The preference still works for this session.
+}
+game.dataset.mirrored = String(mirrorInterface.checked);
+mirrorInterface.addEventListener('change', () => {
+  const value = String(mirrorInterface.checked);
+  game.dataset.mirrored = value;
+  try {
+    localStorage.setItem(mirrorPreference, value);
+  } catch {
+    // Keep the current layout when storage is unavailable.
+  }
+});
+trackAll.addEventListener('click', () => toggleTracking('all'));
+inspectSummoner.addEventListener('click', () => inspectCreature(summonerInspection));
+partyMembers.addEventListener('wheel', event => {
+  if (event.deltaX || !event.deltaY || partyMembers.scrollWidth <= partyMembers.clientWidth) return;
+  event.preventDefault();
+  partyMembers.scrollLeft += Math.sign(event.deltaY) * partyMembers.firstElementChild.offsetWidth;
+}, {passive: false});
 world.addEventListener('pointermove', event => {
   if (event.pointerType === 'touch') return;
   boardPointer = {clientX: event.clientX, clientY: event.clientY};
@@ -2006,23 +2252,30 @@ world.addEventListener('pointerleave', () => {
   animate();
 });
 world.addEventListener('click', event => {
-  if (!playerCanAct()) return;
   const point = worldPoint(event, boardOrigin(hero));
   const x = Math.floor(point.x / tileSize);
   const y = Math.floor(point.y / tileSize);
   const square = {x, y};
   if (!onBoard(square, boardOrigin(hero))) return;
-  if (isChestSquare(x, y)) {
-    openTrophyChest();
-    return;
-  }
   const ally = allyAt(square);
   const enemy = enemyAt(square);
   if (ally) {
     selectAlly(ally);
-  } else if (selectedAlly) {
-    if (occupies(hero, square)) selectAlly(selectedAlly);
-    else if (allyDestinations(selectedAlly).some(destination => occupies(destination, square))) {
+    return;
+  }
+  if (enemy) inspectCreature(enemy);
+  if (occupies(hero, square)) {
+    inspectCreature(summonerInspection);
+    cancelAllySelection();
+    return;
+  }
+  if (!playerCanAct()) return;
+  if (isChestSquare(x, y)) {
+    openTrophyChest();
+    return;
+  }
+  if (selectedAlly) {
+    if (allyDestinations(selectedAlly).some(destination => occupies(destination, square))) {
       if (selectedAlly.position) {
         place(selectedAlly.position, square);
         narrate(selectedAlly.kind.name, 'Moved.');
@@ -2034,16 +2287,15 @@ world.addEventListener('click', event => {
       finishPlayerAction(square);
     } else if (allyDestinations(selectedAlly, true).some(destination => occupies(destination, square))) {
       rejectMove('That move would leave the Summoner in check.');
-    } else if (enemy) previewEnemy(enemy);
-    else rejectMove('That ally cannot move there.');
-  } else if (enemy && distance(hero, square) > 1) {
-    previewEnemy(enemy);
-  } else {
+    } else if (!enemy) {
+      rejectMove('That ally cannot move there.');
+    }
+  } else if (!enemy || distance(hero, square) <= 1) {
     moveHero(x - hero.x, y - hero.y);
   }
 });
 
-sprite(document.querySelector('#heroIcon').getContext('2d'), heroArt, heroPalette, 1, 1);
+sprite(document.querySelector('#heroIcon').getContext('2d'), heroArt, heroPalette, 0, 0);
 restart();
 startEncounterEngine();
 </script>
