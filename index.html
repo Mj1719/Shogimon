@@ -17,13 +17,19 @@
   --blue: #92dafb;
   --red: #ffa494;
 }
-* { box-sizing: border-box; }
+* {
+  box-sizing: border-box;
+  -webkit-touch-callout: none;
+  -webkit-user-select: none;
+  user-select: none;
+}
 [hidden] { display: none !important; }
 html, body { width: 100%; height: 100%; margin: 0; overflow: hidden; overscroll-behavior: none; }
 body {
   background: radial-gradient(ellipse at 50% 6%, #265247, transparent 68%), var(--background);
   color: var(--ink);
   font: 14px/1.3 system-ui, sans-serif;
+  touch-action: pan-y;
   -webkit-text-size-adjust: 100%;
   text-size-adjust: 100%;
 }
@@ -108,7 +114,7 @@ button:focus-visible, canvas:focus-visible, input:focus-visible { outline: 2px s
   height: 100%;
   image-rendering: pixelated;
   background: #a3c95d;
-  touch-action: manipulation;
+  touch-action: none;
   cursor: crosshair;
 }
 .party-panel {
@@ -144,11 +150,11 @@ button:focus-visible, canvas:focus-visible, input:focus-visible { outline: 2px s
 }
 .party-action canvas { width: 100%; height: auto; image-rendering: pixelated; pointer-events: none; }
 .party-name { min-width: 0; overflow-wrap: anywhere; }
+.party-action[data-exhausted="true"] .party-name { color: #a2aaa5; }
 .party-action[data-exhausted="true"] canvas { opacity: .62; }
 .party-action[data-inspected="true"] { border-color: var(--gold); }
 .party-action[aria-pressed="true"] { background: #274957; box-shadow: inset 0 -2px var(--blue); }
-.nav-head { display: flex; align-items: center; gap: var(--gap); }
-#menuToggle { flex: none; min-height: clamp(28px, 10cqh, 48px); padding: 0 .65em; }
+#menuToggle { justify-self: start; min-height: clamp(32px, 10cqh, 48px); padding: 0 .65em; }
 .module h2 {
   margin: 0;
   color: var(--gold);
@@ -156,17 +162,6 @@ button:focus-visible, canvas:focus-visible, input:focus-visible { outline: 2px s
   letter-spacing: .04em;
   text-transform: uppercase;
 }
-.screen-status {
-  min-width: 0;
-  overflow: hidden;
-  overflow-wrap: anywhere;
-  padding: .26em .44em;
-  color: var(--ink);
-  border: 1px solid var(--line);
-  background: #142b24;
-  font: 700 .88em/1.08 ui-monospace, monospace;
-}
-#screenStatus[data-mode="battle"] { color: #ffd8bc; border-color: #d48e72; }
 .dpad {
   --pad-gap: clamp(2px, .8cqh, 5px);
   width: min(100%, calc(3 * clamp(29px, 13cqh, 66px) + 2 * var(--pad-gap)));
@@ -178,9 +173,6 @@ button:focus-visible, canvas:focus-visible, input:focus-visible { outline: 2px s
   grid-template-rows: repeat(3, minmax(0, 1fr));
   gap: var(--pad-gap);
   touch-action: none;
-  -webkit-user-select: none;
-  user-select: none;
-  -webkit-touch-callout: none;
 }
 .dpad button { display: grid; place-items: center; touch-action: none; }
 .dpad button::before {
@@ -202,8 +194,13 @@ button:focus-visible, canvas:focus-visible, input:focus-visible { outline: 2px s
 .interaction {
   --roster-row: clamp(17px, 6.6cqh, 34px);
   --roster-gap: clamp(1px, .5cqh, 3px);
-  grid-template-rows: auto calc(5 * var(--roster-row) + 4 * var(--roster-gap))
-    minmax(0, 1fr) clamp(42px, 17cqh, 110px);
+  grid-template-rows: minmax(0, 1fr) clamp(66px, 25cqh, 162px) auto;
+}
+.field-panel {
+  min-height: 0;
+  display: grid;
+  grid-template-rows: minmax(0, 1fr) auto;
+  gap: .35em;
 }
 .encounter {
   min-height: 0;
@@ -243,13 +240,11 @@ button:focus-visible, canvas:focus-visible, input:focus-visible { outline: 2px s
   border-color: #e08d80;
 }
 .inspect-unit[data-inspected="true"] { border-color: var(--gold); }
-#emptyEncounter { margin: .35em 0; color: var(--muted); }
-#enemyChoices, #emptyEncounter { grid-area: 2 / 1; }
+.quest { overflow: hidden auto; overflow-wrap: anywhere; line-height: 1.2; }
+.quest p { margin: .4em 0 0; }
 .inspector {
   display: grid;
-  grid-template-rows: 1.2em minmax(0, 1fr) 2.2em;
-  align-self: start;
-  height: min(100%, calc(3.4em + 106px));
+  grid-template-rows: 1.2em minmax(0, 1fr) 2.2em auto;
   min-height: 0;
   padding: .35em 0;
   border-block: 1px solid var(--line);
@@ -266,19 +261,21 @@ button:focus-visible, canvas:focus-visible, input:focus-visible { outline: 2px s
 }
 #portrait { background: radial-gradient(ellipse, #49634a, #20382e 70%); }
 #encounterStatus { font-size: .88em; line-height: 1.18; color: var(--muted); overflow: auto; }
-.dialogue {
+#inspectedAllyStatus { font-size: .88em; line-height: 1.2; font-weight: 600; color: var(--blue); overflow-wrap: anywhere; }
+#inspectedAllyStatus[data-exhausted="true"] { color: #a2aaa5; }
+.prompt {
   min-height: 0;
+  max-height: clamp(34px, 14cqh, 85px);
   display: grid;
-  grid-template-rows: auto minmax(0, auto) auto;
-  align-content: start;
-  gap: .35em;
+  grid-template-rows: auto minmax(0, 1fr);
+  gap: .25em;
   padding-top: .35em;
   border-top: 1px solid var(--line);
   line-height: 1.2;
 }
 #speaker { color: var(--gold); font: 700 .8em/1.1 ui-monospace, monospace; text-transform: uppercase; }
 #message { margin: 0; overflow: auto; font-size: .9em; overflow-wrap: anywhere; }
-#questStatus { margin: .3em 0 0; color: var(--muted); font-size: .9em; }
+#questStatus { color: var(--muted); font-size: .9em; }
 #optionsMenu {
   width: min(94vw, 360px);
   max-height: 90dvh;
@@ -352,17 +349,23 @@ button:focus-visible, canvas:focus-visible, input:focus-visible { outline: 2px s
         </figure>
       </section>
       <aside class="module interaction" aria-label="Interaction">
-        <div class="nav-head">
-          <button id="menuToggle" type="button" aria-haspopup="dialog">Menu</button>
-          <span class="screen-status" id="screenStatus" role="status" hidden></span>
+        <div class="field-panel">
+          <section class="encounter" id="encounterPanel" aria-labelledby="encounterTitle" hidden>
+            <h2 class="encounter-head" id="encounterTitle">
+              <button id="trackAll" type="button" title="Track all enemy coverage" aria-pressed="false">Encounter - 0</button>
+            </h2>
+            <div id="enemyChoices" role="group" aria-label="Wild creatures"></div>
+          </section>
+          <section class="quest" id="questPanel" aria-labelledby="questTitle" hidden>
+            <h2 id="questTitle">Quest</h2>
+            <p>Capture 4 monsters, then enter the dungeon in the east.</p>
+            <p id="questStatus"></p>
+          </section>
+          <section class="prompt" id="fieldPrompt" aria-live="polite" aria-atomic="true" hidden>
+            <span id="speaker"></span>
+            <p id="message"></p>
+          </section>
         </div>
-        <section class="encounter" aria-labelledby="encounterTitle">
-          <h2 class="encounter-head" id="encounterTitle">
-            <button id="trackAll" type="button" title="Track all enemy coverage" aria-pressed="false">Encounter - 0</button>
-          </h2>
-          <div id="enemyChoices" role="group" aria-label="Wild creatures"></div>
-          <p id="emptyEncounter" hidden>No wild creatures</p>
-        </section>
         <section class="inspector" aria-label="Creature inspector">
           <h2 id="encounterName"></h2>
           <div class="inspect-art">
@@ -370,12 +373,9 @@ button:focus-visible, canvas:focus-visible, input:focus-visible { outline: 2px s
             <canvas id="moveDiagram" role="img" aria-label="Movement diagram"></canvas>
           </div>
           <div id="encounterStatus"></div>
+          <div id="inspectedAllyStatus" hidden></div>
         </section>
-        <section class="dialogue" aria-live="polite" aria-atomic="true">
-          <span id="speaker">Quest</span>
-          <p id="message">Capture 4 monsters, then enter the dungeon in the east.</p>
-          <p id="questStatus"></p>
-        </section>
+        <button id="menuToggle" type="button" aria-haspopup="dialog">Menu</button>
       </aside>
     </div>
   </div>
@@ -509,20 +509,21 @@ const chestSquare = {x: stoneRoom.x + stoneRoom.width / 2 - 1, y: stoneRoom.y};
 const dungeonPartySize = 5;
 const encounterDistance = 3;
 const motionMs = 105;
-const reactions = 420;
 const dpadHoldDelay = 230;
 const dpadStepDelay = 120;
 const world = document.querySelector('#world');
 world.width = world.height = viewportSize * tileSize;
 const context = world.getContext('2d');
 const boardFrame = world.closest('.frame');
-const screenStatus = document.querySelector('#screenStatus');
+const fieldPrompt = document.querySelector('#fieldPrompt');
 const speaker = document.querySelector('#speaker');
 const message = document.querySelector('#message');
 const encounterName = document.querySelector('#encounterName');
 const encounterStatus = document.querySelector('#encounterStatus');
+const inspectedAllyStatus = document.querySelector('#inspectedAllyStatus');
 const enemyChoices = document.querySelector('#enemyChoices');
-const emptyEncounter = document.querySelector('#emptyEncounter');
+const encounterPanel = document.querySelector('#encounterPanel');
+const questPanel = document.querySelector('#questPanel');
 const trackAll = document.querySelector('#trackAll');
 const portrait = document.querySelector('#portrait');
 const moveDiagram = document.querySelector('#moveDiagram');
@@ -1141,7 +1142,7 @@ function onBoard(position, board) {
     && position.y >= board.y && position.y < board.y + board.height;
 }
 
-let hero, encounterBoards, enemies, party, selectedAlly, mode, turn, timer, frameId;
+let hero, encounterBoards, enemies, party, selectedAlly, mode, turn, frameId;
 let encounterElapsed = 0;
 let encounterClockStarted = null;
 let gameNumber = 0;
@@ -1337,10 +1338,10 @@ function toggleTracking(target) {
 }
 
 function updateEnemyChoices() {
-  if (!enemies.length) enemyTracking = null;
-  enemyChoices.hidden = !enemies.length;
-  emptyEncounter.hidden = Boolean(enemies.length);
-  trackAll.disabled = !enemies.length;
+  const hasEnemies = enemies.length > 0;
+  if (!hasEnemies) enemyTracking = null;
+  encounterPanel.hidden = !hasEnemies;
+  questPanel.hidden = hasEnemies;
   const heading = 'Encounter - ' + enemies.length;
   if (trackAll.textContent !== heading) trackAll.textContent = heading;
   trackAll.setAttribute('aria-pressed', String(enemyTracking === 'all'));
@@ -1369,10 +1370,21 @@ function updateEnemyChoices() {
   }
 }
 
+function allyStatus(ally) {
+  return ally.exhausted ? 'Incapacitated' : ally.position ? 'On board' : 'Ready to deploy';
+}
+
 function updateInspector() {
   inspectedUnit ??= enemies[0] ?? summonerInspection;
   const {kind} = inspectedUnit;
-  const wild = inspectedUnit !== summonerInspection && !party.includes(inspectedUnit);
+  const isAlly = party.includes(inspectedUnit);
+  const status = isAlly ? allyStatus(inspectedUnit) : '';
+  if (inspectedAllyStatus.textContent !== status) {
+    inspectedAllyStatus.textContent = status;
+    inspectedAllyStatus.hidden = !isAlly;
+    inspectedAllyStatus.dataset.exhausted = String(isAlly && Boolean(inspectedUnit.exhausted));
+  }
+  const wild = inspectedUnit !== summonerInspection && !isAlly;
   if (inspectorKind === kind && inspectorWild === wild) return;
   inspectorKind = kind;
   inspectorWild = wild;
@@ -1410,15 +1422,16 @@ function playerCanAct() {
 function narrate(source, line) {
   speaker.textContent = source;
   message.textContent = line;
+  fieldPrompt.hidden = false;
   message.scrollTop = 0;
+}
+
+function clearNarration() {
+  fieldPrompt.hidden = true;
 }
 
 function updateStatus() {
   restartDungeonButton.hidden = !onBoard(hero, stoneRoom);
-  screenStatus.hidden = mode === 'explore';
-  screenStatus.dataset.mode = mode;
-  screenStatus.textContent = mode === 'battle' ? (turn === 'hero' ? (summonerInCheck() ? 'In check' : 'Your move') : 'Enemy turn')
-    : mode === 'lost' ? 'Checkmate' : mode === 'drawn' ? 'Stalemate' : '';
   const requiredMonsters = dungeonPartySize - 1;
   const progress = `Monsters ${Math.min(party.length, requiredMonsters)}/${requiredMonsters}`;
   if (questStatus.textContent !== progress) questStatus.textContent = progress;
@@ -1429,14 +1442,12 @@ function updateStatus() {
     ally.button.dataset.exhausted = String(Boolean(ally.exhausted));
     ally.button.dataset.inspected = String(ally === inspectedUnit);
     ally.button.setAttribute('aria-pressed', String(ally === selectedAlly));
-    const status = ally.position ? 'On board' : ally.exhausted ? 'Recovering' : 'In reserve';
-    ally.button.setAttribute('aria-label', ally.kind.name + ', ' + status);
+    ally.button.setAttribute('aria-label', ally.kind.name + ', ' + allyStatus(ally));
   }
 }
 
 function resetTurn() {
   stopDpadHold();
-  clearTimeout(timer);
   gameNumber++;
   illegalMoveUntil = 0;
   illegalMoveShake?.cancel();
@@ -1445,6 +1456,7 @@ function resetTurn() {
   turn = 'hero';
   inspectedUnit = null;
   enemyTracking = null;
+  clearNarration();
 }
 
 function restart() {
@@ -1459,7 +1471,6 @@ function restart() {
   encounterBoards = createEncounterBoards();
   enemies = enterEncounterBoard(encounterBoardAt(hero), hero, 0);
   partyMembers.replaceChildren();
-  narrate('Quest', `Capture ${dungeonPartySize - 1} monsters, then enter the dungeon in the east.`);
   updateStatus();
   animate();
 }
@@ -1520,6 +1531,7 @@ function enemyKingSafeAt(square, capturedAt = null) {
 }
 
 function allyDestinations(ally, includeUnsafe = false) {
+  if (ally.exhausted) return [];
   const destinations = ally.position
     ? legalMoves(ally.position, ally.kind.moves).filter(square => !occupies(hero, square) && !allyAt(square) && !enemyAt(square)?.kind.royal)
     : legalMoves(hero, kingMoves).filter(square => !allyAt(square) && !enemyAt(square));
@@ -1554,7 +1566,7 @@ function summonerMove(target) {
 
 function hasSummonerReply() {
   return kingMoves.some(({x, y}) => summonerMove({x: hero.x + x, y: hero.y + y})?.unsafe === false)
-    || party.some(ally => !ally.exhausted && allyDestinations(ally).length > 0);
+    || party.some(ally => allyDestinations(ally).length > 0);
 }
 
 function rejectMove(line) {
@@ -1566,13 +1578,14 @@ function rejectMove(line) {
     ], {duration: 180});
   }
   illegalMoveUntil = now + 380;
-  if (message.textContent !== line) narrate('Summoner', line);
+  if (fieldPrompt.hidden || message.textContent !== line) narrate('Summoner', line);
   animate();
 }
 
 function selectAlly(ally) {
-  if (!playerCanAct() || ally.exhausted) {
+  if (mode === 'lost' || mode === 'drawn' || ally.exhausted) {
     inspectCreature(ally);
+    if (ally.exhausted) cancelAllySelection();
     return;
   }
   inspectedUnit = ally;
@@ -1582,7 +1595,7 @@ function selectAlly(ally) {
       : 'Choose an empty highlighted square beside the King to deploy.';
     narrate(ally.kind.name, instruction);
   } else {
-    narrate('Summoner', 'King selected.');
+    clearNarration();
   }
   updateStatus();
   animate();
@@ -1591,7 +1604,7 @@ function selectAlly(ally) {
 function cancelAllySelection() {
   if (!selectedAlly) return;
   selectedAlly = null;
-  narrate('Summoner', 'King selected.');
+  if (mode === 'explore' || mode === 'battle') clearNarration();
   updateStatus();
   animate();
 }
@@ -1833,11 +1846,11 @@ function animate() {
   if (frameId == null) frameId = requestAnimationFrame(renderFrame);
 }
 
-function waitForEnemy() {
+function startEnemyTurn() {
   turn = 'wild';
   updateStatus();
   animate();
-  timer = setTimeout(moveEnemy, reactions);
+  moveEnemy();
 }
 
 function encounterFen(board) {
@@ -2018,6 +2031,7 @@ async function moveEnemy() {
   if (captured) {
     captured.position = null;
     captured.exhausted = true;
+    if (selectedAlly === captured) selectedAlly = null;
   }
   const checked = summonerInCheck();
   if (!hasSummonerReply()) {
@@ -2027,10 +2041,6 @@ async function moveEnemy() {
     narrate('Summoner', 'Check! Move to safety or capture the attacker.');
   } else if (captured) {
     narrate(choice.unit.kind.name, captured.kind.name + ' was captured and is recovering until this encounter ends.');
-  } else if (choice && enemies.length > 1) {
-    narrate('Your move', choice.unit.kind.name + ' moved.');
-  } else {
-    narrate('Your move', 'Move the King or select an ally.');
   }
   updateStatus();
   animate();
@@ -2054,7 +2064,7 @@ function finishPlayerAction(position) {
     if (mode === 'battle') {
       const king = enemyKing();
       if (!king || enemies.some(unit => enemyDestinations(unit).length > 0)) {
-        waitForEnemy();
+        startEnemyTurn();
         return;
       }
       if (enemyKingSafeAt(king.position)) {
@@ -2075,8 +2085,12 @@ function finishPlayerAction(position) {
 }
 
 function moveHero(dx, dy) {
-  if (!playerCanAct()) return;
+  if (!playerCanAct()) {
+    if (turn === 'wild') cancelAllySelection();
+    return;
+  }
   if ((!dx && !dy) || Math.abs(dx) > 1 || Math.abs(dy) > 1) return;
+  cancelAllySelection();
   const target = {x: hero.x + dx, y: hero.y + dy};
   if (onBoard(hero, stoneRoom) && isChestSquare(target.x, target.y)) {
     openTrophyChest();
@@ -2096,6 +2110,7 @@ function moveHero(dx, dy) {
     rejectMove('That move would leave the Summoner in check.');
     return;
   }
+  clearNarration();
   const facing = dx ? (dx < 0 ? 'west' : 'east') : (dy < 0 ? 'north' : 'south');
   const stride = hero.stride === 1 ? 2 : 1;
   if (move.crossing) {
@@ -2120,11 +2135,9 @@ function moveHero(dx, dy) {
     enemies = nextEnemies;
   } else {
     place(hero, move.landing);
-    if (selectedAlly) narrate('Summoner', 'King selected.');
   }
   hero.facing = facing;
   hero.stride = stride;
-  selectedAlly = null;
   finishPlayerAction(hero);
   return true;
 }
@@ -2168,6 +2181,7 @@ dpad.addEventListener('pointerdown', event => {
   if (!button || !event.isPrimary || event.button !== 0 || dpadHold) return;
   event.preventDefault();
   button.setPointerCapture(event.pointerId);
+  if (turn === 'wild') cancelAllySelection();
   dpadHold = {pointerId: event.pointerId, dx: Number(button.dataset.dx), dy: Number(button.dataset.dy), timer: null};
   repeatDpadStep(dpadHoldDelay);
 });
@@ -2181,7 +2195,9 @@ dpad.addEventListener('click', event => {
   // Pointer presses already act on contact. Keyboard and assistive clicks still take one step.
   if (button && event.detail === 0) moveHero(Number(button.dataset.dx), Number(button.dataset.dy));
 });
-dpad.addEventListener('contextmenu', event => event.preventDefault());
+for (const type of ['contextmenu', 'selectstart']) {
+  document.addEventListener(type, event => event.preventDefault(), {capture: true});
+}
 window.addEventListener('blur', stopDpadHold);
 document.addEventListener('visibilitychange', () => {
   if (document.hidden) {
@@ -2228,7 +2244,11 @@ mirrorInterface.addEventListener('change', () => {
   }
 });
 trackAll.addEventListener('click', () => toggleTracking('all'));
-inspectSummoner.addEventListener('click', () => inspectCreature(summonerInspection));
+function selectSummoner() {
+  inspectCreature(summonerInspection);
+  cancelAllySelection();
+}
+inspectSummoner.addEventListener('click', selectSummoner);
 world.addEventListener('pointermove', event => {
   if (event.pointerType === 'touch') return;
   boardPointer = {clientX: event.clientX, clientY: event.clientY};
@@ -2255,8 +2275,7 @@ world.addEventListener('click', event => {
     inspectCreature(enemy);
   }
   if (occupies(hero, square)) {
-    inspectCreature(summonerInspection);
-    cancelAllySelection();
+    selectSummoner();
     return;
   }
   if (!playerCanAct()) {
@@ -2269,14 +2288,12 @@ world.addEventListener('click', event => {
   }
   if (selectedAlly) {
     if (allyDestinations(selectedAlly).some(destination => occupies(destination, square))) {
+      clearNarration();
       if (selectedAlly.position) {
         place(selectedAlly.position, square);
-        narrate(selectedAlly.kind.name, 'Moved.');
       } else {
         selectedAlly.position = actorAt(x, y);
-        narrate(selectedAlly.kind.name, 'Deployed. Select it on the board to see its moves.');
       }
-      selectedAlly = null;
       finishPlayerAction(square);
       return;
     }
